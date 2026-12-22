@@ -10,6 +10,12 @@ const checkLogos = (from = document) => $$(".logo img, .brand img, .statement im
 });
 checkLogos();
 
+/* While a pop-up is open the page behind it stays still */
+const drafts = root.classList.contains("drafts");
+const hiddenOnline = (el) => !drafts && Boolean(el.closest(".todo-only"));
+function openDialog(d) { root.classList.add("locked"); d.showModal(); }
+$$("dialog").forEach((d) => d.addEventListener("close", () => root.classList.remove("locked")));
+
 /* ---------- 2. Light and dark ---------- */
 const switches = $$("[data-theme-switch]");
 const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -198,11 +204,67 @@ if (preview) {
     e.preventDefault();
     $(".preview-body", preview).replaceChildren($(`#preview-${link.dataset.preview}`).content.cloneNode(true));
     checkLogos(preview);
-    preview.showModal();
+    openDialog(preview);
     $$(".count-up", preview).forEach(countUp);
   }));
   $(".preview-close").addEventListener("click", () => preview.close());
   preview.addEventListener("click", (e) => { if (e.target === preview) preview.close(); });
+}
+
+/* ---------- Contents list on long pages ---------- */
+const reading = $(".reading");
+if (reading) {
+  const parts = $$(".story section", reading).filter((s) => $("h2:not(.part-name)", s) && !hiddenOnline(s));
+  if (parts.length > 3) {
+    const toc = document.createElement("nav"), wide = window.matchMedia("(min-width: 62rem)");
+    toc.className = "toc"; toc.setAttribute("aria-label", "On this page");
+    toc.innerHTML = '<details><summary>On this page<span class="plus" aria-hidden="true"></span></summary><ol></ol></details>';
+    const box = $("details", toc), pairs = parts.map((s) => {
+      const title = $("h2:not(.part-name)", s).textContent, li = document.createElement("li"), a = document.createElement("a");
+      s.id = s.id || title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = `#${s.id}`; a.textContent = title; li.append(a); $("ol", toc).append(li);
+      a.addEventListener("click", () => { if (!wide.matches) box.open = false; });
+      return [a, s];
+    });
+    reading.prepend(toc); reading.classList.add("has-toc");
+    const fit = () => { box.open = wide.matches; if (wide.matches) $("summary", toc).tabIndex = -1; else $("summary", toc).removeAttribute("tabindex"); };
+    wide.addEventListener("change", fit); fit();
+    const mark = () => {
+      let now = pairs[0][0];
+      pairs.forEach(([a, s]) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.35) now = a; });
+      pairs.forEach(([a]) => { if (a === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    };
+    window.addEventListener("scroll", mark, { passive: true }); mark();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+}
+
+/* ---------- Photos open full size ---------- */
+const photos = $$(".gallery img, .story .full > img");
+if (photos.length) {
+  const viewer = $(".viewer"), big = $("img", viewer);
+  let at = 0;
+  const show = (i) => {
+    at = (i + photos.length) % photos.length;
+    big.src = photos[at].src; big.alt = photos[at].alt;
+    $(".viewer-text").textContent = photos[at].dataset.caption || photos[at].alt;
+    $(".viewer-count").textContent = photos.length > 1 ? `${at + 1} of ${photos.length}` : "";
+    $(".viewer-move").hidden = photos.length < 2;
+  };
+  photos.forEach((img, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "photo"; b.setAttribute("aria-label", `Open full size: ${img.alt}`);
+    img.replaceWith(b); b.append(img);
+    b.addEventListener("click", () => { show(i); openDialog(viewer); });
+  });
+  $(".viewer-back").addEventListener("click", () => show(at - 1));
+  $(".viewer-on").addEventListener("click", () => show(at + 1));
+  $(".viewer-close").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", (e) => { if (photos.length < 2) return; if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+  let from = null;
+  big.addEventListener("pointerdown", (e) => { from = e.clientX; });
+  big.addEventListener("pointerup", (e) => { const d = e.clientX - from; if (from !== null && photos.length > 1 && Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); from = null; });
 }
 
 /* ---------- Tools and skills on a case study ---------- */
@@ -216,7 +278,10 @@ $$(".pick").forEach((pick) => pick.addEventListener("click", () => {
 /* ---------- The list of every case study ---------- */
 const sorter = $(".sorter");
 if (sorter) {
-  const list = $(".entries"), cards = $$(".entry", list), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
+  const list = $(".entries"), cards = $$(".entry", list).filter((c) => !hiddenOnline(c)), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
+  /* Only offer choices that lead somewhere */
+  $$("option", sorter.skill).forEach((o) => { if (o.value && !cards.some((c) => c.dataset.skills.split("|").includes(o.value))) o.remove(); });
+  [...sorter.group].forEach((g) => { if (g.value && !cards.some((c) => c.dataset.group === g.value)) g.parentElement.remove(); });
   if (asked.get("skill")) sorter.skill.value = asked.get("skill");
   if (asked.get("group")) sorter.group.value = asked.get("group");
   if (!sorter.skill.value) sorter.skill.value = "";
@@ -248,7 +313,8 @@ function showTool(tile) {
   $("h3", aboutTool).textContent = $(".tool-name", tile).textContent;
   $(".what", aboutTool).textContent = tile.dataset.what;
   const more = $(".more", aboutTool);
-  more.hidden = !tile.dataset.link;
+  const ready = tile.dataset.link && (drafts || !(window.SEARCH || []).some((i) => i.draft && i.link === tile.dataset.link));
+  more.hidden = !ready;
   if (tile.dataset.link) { $("a", more).href = tile.dataset.link; $("a", more).textContent = tile.dataset.linkText; }
 }
 tiles.forEach((t) => t.addEventListener("click", () => showTool(t)));
@@ -272,7 +338,7 @@ const showAll = $(".show-all"), kinds = $$('input[name="find-type"]');
 let whole = false;
 function search() {
   const words = field.value.toLowerCase().split(/\s+/).filter(Boolean), kind = kinds.find((k) => k.checked).value;
-  const all = (window.SEARCH || []).filter((i) => !kind || i.type === kind || (kind === "Experience" && i.type === "Education"));
+  const all = (window.SEARCH || []).filter((i) => drafts || !i.draft).filter((i) => !kind || i.type === kind || (kind === "Experience" && i.type === "Education"));
   const found = words.length
     ? all.filter((i) => words.every((w) => `${i.title} ${i.type} ${i.words}`.toLowerCase().includes(w)))
          .sort((a, b) => Number(b.title.toLowerCase().includes(words[0])) - Number(a.title.toLowerCase().includes(words[0])))
@@ -289,7 +355,7 @@ function search() {
 }
 showAll.addEventListener("click", () => { whole = true; search(); $$("a", results)[MOST]?.focus(); });
 kinds.forEach((k) => k.addEventListener("change", () => { whole = false; search(); }));
-function openFinder() { setMenu(false); field.value = ""; whole = false; kinds[0].checked = true; search(); finder.showModal(); field.focus(); }
+function openFinder() { setMenu(false); field.value = ""; whole = false; kinds[0].checked = true; search(); openDialog(finder); field.focus(); }
 $(".find-button").addEventListener("click", openFinder);
 $(".finder-close").addEventListener("click", () => finder.close());
 finder.addEventListener("click", (e) => { if (e.target === finder) finder.close(); });
@@ -304,6 +370,9 @@ finder.addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp" && i <= 0) field.focus(); else links[Math.min(links.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))]?.focus();
 });
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!finder.open) openFinder(); } });
+
+const lostSearch = $(".lost-search");
+if (lostSearch) lostSearch.addEventListener("click", openFinder);
 
 /* ---------- 10. Links from search open the right thing ---------- */
 function openFromLink() {

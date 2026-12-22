@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DesigNerd, Naman Aggarwal</title>
   <meta name="description" content="I wanted to design useful things people would print for themselves. They've now been downloaded more than 8,100 times.">
+  <!-- The card people see when they share a link. If you move to your own domain, change the address in these lines -->
   <meta property="og:title" content="DesigNerd, Naman Aggarwal">
   <meta property="og:description" content="I wanted to design useful things people would print for themselves. They've now been downloaded more than 8,100 times.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://whoisnaman.github.io/projects/designerd.html">
+  <meta property="og:image" content="https://whoisnaman.github.io/images/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Naman Aggarwal. Product owner by day, designer by night.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../images/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
@@ -67,6 +75,7 @@
       <div><dt>Tools</dt><dd>Fusion 360 and Bambu Studio</dd></div>
       <div><dt>Started</dt><dd>2025</dd></div>
     </dl>
+    <div class="reading">
     <div class="story">
     <section>
       <h2>Made with</h2>
@@ -95,6 +104,7 @@
       <div class="body"><p><a href="https://makerworld.com/en/@iprint247">See the models on MakerWorld</a></p></div>
     </section>
     </div>
+    </div>
     <nav class="next" aria-label="Next"><p class="quiet">Next</p><a href="phone-grip.html">Two-finger phone grip</a></nav>
   </div>
 </article>
@@ -117,6 +127,13 @@
     </div>
   </div>
 </footer>
+
+<dialog class="viewer" aria-label="Photo">
+  <div class="viewer-top"><p class="viewer-count"></p><button class="icon viewer-close" type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <img alt="">
+  <p class="viewer-text" aria-live="polite"></p>
+  <div class="viewer-move"><button class="button line viewer-back" type="button">Previous</button><button class="button line viewer-on" type="button">Next</button></div>
+</dialog>
 
 <dialog class="finder" aria-label="Search this site">
   <div class="finder-top">

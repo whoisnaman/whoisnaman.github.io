@@ -19,9 +19,26 @@ Search the folder in VS Code (Ctrl+Shift+F) for `To add`. When you fill one in:
 - If the section or box around it has `class="todo-only"`, take `todo-only` out, otherwise it stays hidden.
 - "To add" text can still be found in the page's code online, so keep anything private out of it.
 
+## Hidden pages
+Some pages are too short to show yet: the CRM data cleanse, the AI automation, the MBA dissertation and the go-kart. You see them on your computer with a "Hidden online" label. Visitors don't.
+
+When one is ready:
+1. In its own page, delete the `noindex` line near the top, delete the `not-ready` block and take `todo-only` out of `<article class="todo-only">`.
+2. In the `index.html` of its folder and in the main `index.html`, take `todo-only` out of its card and delete the `draft-tag` line.
+3. In `search-list.js`, delete `"draft": true` from its line.
+
+## The sample case study
+`case-studies/sample.html` shows a finished case study with made-up content. It has a label saying so, nothing links to it online and Google is asked to ignore it. Copy it when you write a real one, and delete it when you no longer need it. If you copy it, delete the `sample-note` block and the `noindex` line.
+
+## Contents list and photos
+Both look after themselves. The contents list is built from the headings and appears on pages with four or more. Any photo inside `<div class="gallery">` opens full size, with the `alt` text underneath.
+
+## The card people see when you share a link
+The picture is `images/preview.png`, 1200 by 630 pixels. When you move to your own domain, search all files for `https://whoisnaman.github.io/` and replace it with your new address. LinkedIn keeps old cards for a while. Its Post Inspector tool refreshes them.
+
 ## Logos
-Save a square PNG under the exact name below and it appears by itself. Until then the site shows initials.
-- IOSH: `images/logos/iosh.png`
+To change one, save a square PNG under the exact name below.
+- IOSH: `images/logos/iosh-logo.png`
 - Header logo: `images/logo-for-light-mode.png` and `images/logo-for-dark-mode.png`, both with a see-through background
 
 ## Colours and corners
@@ -33,7 +50,7 @@ Logos beside their own name should keep `alt=""`, otherwise a screen reader says
 To swap a drawing for a photo, replace everything from `<svg` to `</svg>` with `<img src="images/your-photo.jpg" alt="...">`. Inside `projects/` and `case-studies/` the path starts with `../images/`.
 
 ## Effort on a case study
-Fill in the lines under "Effort and scale". For the T-shirt size, change `<li>M</li>` to `<li class="is-it">M</li>` on the right size, then take `todo-only` off that block.
+Fill in the lines under "Effort and scale". "Total effort" is the working days everyone spent, added together. Work it out as people x days a week x weeks. Two people on it three days a week for ten weeks is 2 x 3 x 10, so write "About 60 working days across the team". A sensible estimate is fine if you say "about". When a line is filled in, take `todo-only` off it.
 
 ## Add a case study or project
 1. Copy a page in `case-studies/` or `projects/`, rename it and change the text.
