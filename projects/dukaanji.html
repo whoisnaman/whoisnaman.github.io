@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-base="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dukaanji, Naman Aggarwal</title>
+  <meta name="description" content="I wanted to build an online shop from nothing and learn every part of running one.">
+  <meta property="og:title" content="Dukaanji, Naman Aggarwal">
+  <meta property="og:description" content="I wanted to build an online shop from nothing and learn every part of running one.">
+  <link rel="icon" href="../images/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    /* Sets light or dark before the page appears, so it never flashes */
+    (function (root) {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.classList.add("js");
+      /* "To add" notes show on your own computer and stay hidden online. Add ?live to the address to see what visitors see */
+      if (/^(file:|.*localhost|.*127\.0\.0\.1)/.test(location.protocol + location.hostname) && !/[?&]live/.test(location.search)) root.classList.add("drafts");
+    })(document.documentElement);
+  </script>
+  <script src="../search-list.js" defer></script>
+  <script src="../script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="Naman Aggarwal, home">
+      <img class="day-only" src="../images/logo-for-light-mode.png" alt="" width="44" height="44">
+      <img class="night-only" src="../images/logo-for-dark-mode.png" alt="" width="44" height="44">
+    </a>
+    <nav id="menu" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#case-studies">Case studies</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#tech-stack">Tech stack</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></button>
+      <button class="icon menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<article>
+  <div class="page-head">
+    <div class="wrap">
+      <a class="back" href="../index.html#projects">Back to all projects</a>
+      <h1>Dukaanji</h1>
+      <p class="lead">I wanted to build an online shop from nothing and learn every part of running one.</p>
+      
+    </div>
+  </div>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt>Type</dt><dd>Online shop in India</dd></div>
+      <div><dt>Tools</dt><dd>Shopify and Liquid</dd></div>
+      <div><dt>Year</dt><dd>2024</dd></div>
+    </dl>
+    <div class="story">
+    <section class="full" aria-label="Screenshot"><img src="../images/dukaanji-wide.jpg" alt="Dukaanji home page with product collections for home and kitchen, cars, bathroom and skincare"></section>
+    <section>
+      <h2>The aim</h2>
+      <div class="body"><p>Dukaanji sells everyday products for the kitchen, home and travel.</p></div>
+    </section>
+    <section>
+      <h2>What I built</h2>
+      <div class="body"><p>I built the storefront with custom Shopify Liquid sections and connected Google Sign-In and Razorpay payments.</p></div>
+    </section>
+    <section class="todo-only">
+      <h2>Problems I solved</h2>
+      <div class="body"><p class="todo">To add: a decision that was hard to get right, such as delivery costs or payment options.</p></div>
+    </section>
+    <section class="todo-only">
+      <h2>What I learned</h2>
+      <div class="body"><p class="todo">To add: what you would do differently.</p></div>
+    </section>
+    <section>
+      <h2>See it live</h2>
+      <div class="body"><p><a href="https://dukaanji.com/">Visit dukaanji.com</a></p></div>
+    </section>
+    </div>
+    <nav class="next" aria-label="Next"><p class="quiet">Next</p><a href="darpan-by-usha.html">DARPAN BY USHA</a></nav>
+  </div>
+</article>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <h2>Say hello</h2>
+    <a class="mail" href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/namanagg/">LinkedIn</a></li>
+      <li><a href="https://github.com/whoisnaman">GitHub</a></li>
+      <li><a href="https://makerworld.com/en/@iprint247">MakerWorld</a></li>
+    </ul>
+    <p class="small">Naman Aggarwal, Leicester, UK</p>
+  </div>
+</footer>
+
+<dialog class="finder" aria-label="Search this site">
+  <div class="finder-top">
+    <label for="find">Search this site</label>
+    <input id="find" type="search" autocomplete="off" spellcheck="false">
+    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <p class="count" role="status"></p>
+  <ul></ul>
+</dialog>
+</body>
+</html>

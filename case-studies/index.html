@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-base="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case studies, Naman Aggarwal</title>
+  <meta name="description" content="Product case studies by Naman Aggarwal, filtered by company, skill and delivery date.">
+  <meta property="og:title" content="Case studies, Naman Aggarwal">
+  <meta property="og:description" content="Product case studies by Naman Aggarwal, filtered by company, skill and delivery date.">
+  <link rel="icon" href="../images/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    /* Sets light or dark before the page appears, so it never flashes */
+    (function (root) {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.classList.add("js");
+      /* "To add" notes show on your own computer and stay hidden online. Add ?live to the address to see what visitors see */
+      if (/^(file:|.*localhost|.*127\.0\.0\.1)/.test(location.protocol + location.hostname) && !/[?&]live/.test(location.search)) root.classList.add("drafts");
+    })(document.documentElement);
+  </script>
+  <script src="../search-list.js" defer></script>
+  <script src="../script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="Naman Aggarwal, home">
+      <img class="day-only" src="../images/logo-for-light-mode.png" alt="" width="44" height="44">
+      <img class="night-only" src="../images/logo-for-dark-mode.png" alt="" width="44" height="44">
+    </a>
+    <nav id="menu" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#case-studies">Case studies</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#tech-stack">Tech stack</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></button>
+      <button class="icon menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="page-head">
+  <div class="wrap">
+    <a class="back" href="../index.html">Back to the home page</a>
+    <h1>Case studies</h1>
+    <p class="lead">Problems I've worked on, what I did about them and what changed.</p>
+  </div>
+</div>
+<div class="wrap">
+  <form class="sorter needs-js">
+    <fieldset class="filters"><legend>Company</legend>
+      <label class="chip"><input type="radio" name="company" value="" checked><span>All</span></label>
+      <label class="chip"><input type="radio" name="company" value="IOSH"><span>IOSH</span></label>
+      <label class="chip"><input type="radio" name="company" value="Vivo"><span>Vivo</span></label>
+    </fieldset>
+    <div><label for="skill">Tool or skill</label><select id="skill" name="skill"><option value="">All</option><option>API integration</option><option>Agile</option><option>Azure DevOps</option><option>Cost saving</option><option>Data analysis</option><option>Data quality</option><option>Dynamics 365</option><option>Manufacturing</option><option>Power BI</option><option>Quality control</option><option>Release planning</option><option>Reporting</option><option>Requirements</option><option>Team leadership</option><option>User journeys</option><option>User testing</option></select></div>
+    <div><label for="order">Delivery date</label><select id="order" name="order"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+  </form>
+  <p class="found quiet needs-js" role="status"></p>
+  <!-- data-end is the delivery date used for sorting. Write it as 2025-09. Use 9999 for work in progress -->
+  <div class="cases even">
+    <!-- CASE STUDY CARD: The same details were being typed in twice -->
+    <article data-company="IOSH" data-end="2026" data-skills="API integration|Dynamics 365|Data analysis|Cost saving|Requirements" class="case sun">
+      <!-- For a cover image, add: <img class="cover" src="images/provider-onboarding.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div><dt>lower operating costs</dt><dd><span class="sr">15%</span><span class="count-up" aria-hidden="true">15%</span></dd></div></dl>
+      <h2>The same details were being typed in twice</h2>
+      <p>I connected training provider onboarding to Dynamics 365, so staff no longer repeat the same admin.</p>
+      <p class="tags"><strong>IOSH.</strong> API integration, Dynamics 365, Data analysis, Cost saving, Requirements</p>
+      <a class="button" href="provider-onboarding.html">Read the case study<span class="sr">: The same details were being typed in twice</span></a>
+    </article>
+    <!-- CASE STUDY CARD: Learners were leaving between two modules -->
+    <article data-company="IOSH" data-end="2026" data-skills="Power BI|Data analysis|User journeys" class="case sky">
+      <!-- For a cover image, add: <img class="cover" src="images/learner-retention.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div><dt>better learner retention</dt><dd><span class="sr">14%</span><span class="count-up" aria-hidden="true">14%</span></dd></div></dl>
+      <h2>Learners were leaving between two modules</h2>
+      <p>I used Power BI to find the point where people dropped out of an IOSH qualification.</p>
+      <p class="tags"><strong>IOSH.</strong> Power BI, Data analysis, User journeys</p>
+      <a class="button" href="learner-retention.html">Read the case study<span class="sr">: Learners were leaving between two modules</span></a>
+    </article>
+    <!-- CASE STUDY CARD: Finished work was waiting for unfinished work -->
+    <article data-company="IOSH" data-end="2026" data-skills="Agile|Azure DevOps|Requirements|Release planning" class="case">
+      <!-- For a cover image, add: <img class="cover" src="images/faster-releases.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div><dt>fewer go-live delays</dt><dd><span class="sr">85%</span><span class="count-up" aria-hidden="true">85%</span></dd></div></dl>
+      <h2>Finished work was waiting for unfinished work</h2>
+      <p>I moved delivery from one big batch to releasing each item when it was ready.</p>
+      <p class="tags"><strong>IOSH.</strong> Agile, Azure DevOps, Requirements, Release planning</p>
+      <a class="button" href="faster-releases.html">Read the case study<span class="sr">: Finished work was waiting for unfinished work</span></a>
+    </article>
+    <!-- CASE STUDY CARD: Three chances to find a fault before mass production -->
+    <article data-company="Vivo" data-end="2022" data-skills="Team leadership|Quality control|User testing|Data analysis|Manufacturing" class="case deep">
+      <!-- For a cover image, add: <img class="cover" src="images/phone-trial-builds.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div><dt>phones in the first trial</dt><dd><span class="sr">100</span><span class="count-up" aria-hidden="true">100</span></dd></div><div><dt>phones in the second</dt><dd><span class="sr">500</span><span class="count-up" aria-hidden="true">500</span></dd></div></dl>
+      <h2>Three chances to find a fault before mass production</h2>
+      <p>At Vivo I led smartphone trial builds, widening the group of testers each time.</p>
+      <p class="tags"><strong>Vivo Mobile India.</strong> Team leadership, Quality control, User testing, Data analysis, Manufacturing</p>
+      <a class="button" href="phone-trial-builds.html">Read the case study<span class="sr">: Three chances to find a fault before mass production</span></a>
+    </article>
+    <!-- CASE STUDY CARD: Small amounts of waste, multiplied by a factory -->
+    <article data-company="Vivo" data-end="2022" data-skills="Manufacturing|Data analysis|Cost saving" class="case sun">
+      <!-- For a cover image, add: <img class="cover" src="images/material-savings.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div><dt>of material saved a day</dt><dd><span class="sr">1 kg+</span><span class="count-up" aria-hidden="true">1 kg+</span></dd></div><div><dt>saved a day, approximately</dt><dd><span class="sr">$300</span><span class="count-up" aria-hidden="true">$300</span></dd></div></dl>
+      <h2>Small amounts of waste, multiplied by a factory</h2>
+      <p>A material consumption study at Vivo that cut waste every working day.</p>
+      <p class="tags"><strong>Vivo Mobile India.</strong> Manufacturing, Data analysis, Cost saving</p>
+      <a class="button" href="material-savings.html">Read the case study<span class="sr">: Small amounts of waste, multiplied by a factory</span></a>
+    </article>
+    <!-- CASE STUDY CARD: Reports are only as good as the records behind them -->
+    <article data-company="IOSH" data-end="9999" data-skills="Dynamics 365|Data quality|Reporting" class="case">
+      <!-- For a cover image, add: <img class="cover" src="images/crm-data-cleanse.jpg" alt="Describe the image"> -->
+      <dl class="numbers"><div class="words"><dt>results to follow</dt><dd><span class="sr">In progress</span><span class="count-up" aria-hidden="true">In progress</span></dd></div></dl>
+      <h2>Reports are only as good as the records behind them</h2>
+      <p>I'm running a data cleanse on Dynamics 365 so the reports built on it can be trusted.</p>
+      <p class="tags"><strong>IOSH.</strong> Dynamics 365, Data quality, Reporting</p>
+      <a class="button" href="crm-data-cleanse.html">Read the case study<span class="sr">: Reports are only as good as the records behind them</span></a>
+    </article>
+  </div>
+</div>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <h2>Say hello</h2>
+    <a class="mail" href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/namanagg/">LinkedIn</a></li>
+      <li><a href="https://github.com/whoisnaman">GitHub</a></li>
+      <li><a href="https://makerworld.com/en/@iprint247">MakerWorld</a></li>
+    </ul>
+    <p class="small">Naman Aggarwal, Leicester, UK</p>
+  </div>
+</footer>
+
+<dialog class="finder" aria-label="Search this site">
+  <div class="finder-top">
+    <label for="find">Search this site</label>
+    <input id="find" type="search" autocomplete="off" spellcheck="false">
+    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <p class="count" role="status"></p>
+  <ul></ul>
+</dialog>
+</body>
+</html>
