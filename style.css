@@ -430,8 +430,28 @@ th, td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line
 .js .sorter { display: grid; }
 .js p.needs-js { display: block; }
 .sorter .filters { margin: 0; }
-.sorter label:not(.chip) { display: block; margin-bottom: 0.6rem; font-weight: 600; }
-.sorter select { width: 100%; min-height: 2.9rem; padding: 0.4rem 0.8rem; border: 2px solid var(--line); border-radius: var(--corner-small); background: var(--page); color: var(--ink); font: inherit; }
+.field-name { display: block; margin-bottom: 0.6rem; font-weight: 600; }
+.field { display: block; width: 100%; height: 2.75rem; padding: 0 3rem 0 1rem; border: 2px solid var(--line); border-radius: var(--corner-small); background: var(--page); color: var(--ink); font: inherit; text-align: left; appearance: none; cursor: pointer; }
+.field:hover { border-color: var(--ink); }
+/* The arrow. It is drawn here so it lines up the same way in every browser */
+.drop { position: relative; }
+.drop::after { content: ""; position: absolute; right: 1.25rem; top: 50%; width: 0.6rem; height: 0.6rem; margin-top: -0.45rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
+.drop[aria-expanded="true"]::after { margin-top: -0.12rem; transform: rotate(225deg); }
+.picker { position: relative; }
+.picker-list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 0.5rem); border: 2px solid var(--line); border-radius: var(--corner-small); background: var(--page); box-shadow: var(--shadow); overflow: hidden; }
+.picker-list fieldset { max-height: min(21rem, 50vh); overflow-y: auto; border: 0; padding: 0 0.5rem 0.75rem; }
+.picker-list legend { padding: 0.9rem 0.6rem 0.4rem; line-height: 1.4; color: var(--quiet); }
+.tick { display: flex; align-items: center; gap: 0.75rem; min-height: 2.6rem; padding: 0.25rem 0.6rem; border-radius: 0.7rem; cursor: pointer; }
+.tick:hover { background: var(--panel); }
+.tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.tick:has(input:checked) { font-weight: 600; }
+.picker-end { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; padding: 0.75rem 1rem; border-top: 1px solid var(--hair); }
+.picker-end .text-button { min-height: 2.75rem; }
+.picked { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.picked:not(:empty) { margin-top: 1.25rem; }
+.picked button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 99rem; background: var(--panel); font-weight: 500; }
+.picked button::after { content: "\00d7"; font-size: 1.4rem; line-height: 1; }
+.picked button:hover { background: var(--ink); color: var(--page); }
 .found { margin: 1.5rem 0 1rem; }
 
 /* The walking stick drawing with parts you can press */

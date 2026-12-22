@@ -64,7 +64,7 @@ These copies are trimmed and made smaller so pages load fast. If you replace one
 
 ## Add a case study or project
 1. Copy a page in `case-studies/` or `projects/`, rename it and change the text.
-2. In the `index.html` of that same folder, copy one card, from its `<!-- ... CARD` note to `</article>`. Set `data-group` (company or type), `data-skills` (separated by `|`) and `data-end` (the date, written as `2025-09`). Add any new company, type or skill to the filters above the cards.
+2. In the `index.html` of that same folder, copy one card, from its `<!-- ... CARD` note to `</article>`. Set `data-group` (company or type), `data-skills` (separated by `|`) and `data-end` (the date, written as `2025-09`). Add any new company or type to the filters above the cards. For a new tool or skill, copy a `tick` line there and change both words in it.
 3. If it should be on the home page, copy it into `index.html` in the main folder too.
 4. Copy a line in `search-list.js` so people can find it.
 

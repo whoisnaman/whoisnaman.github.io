@@ -151,7 +151,8 @@ menuButton.addEventListener("click", () => setMenu(!menu.classList.contains("ope
 menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuButton.focus(); } });
 
-const stops = $$("nav a", $(".top")).map((a) => [a, $(a.getAttribute("href").startsWith("#") ? a.getAttribute("href") : "#none")]).filter(([, s]) => s);
+/* Case studies and Projects open their own pages, and still light up as you scroll past them here */
+const stops = $$("nav a", $(".top")).map((a) => [a, $(a.dataset.section ? `#${a.dataset.section}` : a.getAttribute("href").startsWith("#") ? a.getAttribute("href") : "#none")]).filter(([, s]) => s);
 if (stops.length) {
   let waiting = false;
   const mark = () => {
@@ -280,19 +281,36 @@ const sorter = $(".sorter");
 if (sorter) {
   const list = $(".entries"), cards = $$(".entry", list).filter((c) => !hiddenOnline(c)), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
   /* Only offer choices that lead somewhere */
-  $$("option", sorter.skill).forEach((o) => { if (o.value && !cards.some((c) => c.dataset.skills.split("|").includes(o.value))) o.remove(); });
+  const has = (c, k) => c.dataset.skills.split("|").includes(k);
+  $$(".tick", sorter).forEach((t) => { if (!cards.some((c) => has(c, $("input", t).value))) t.remove(); });
+  const ticks = $$(".tick input", sorter), opener = $(".picker .drop"), box = $(".picker-list"), chosen = () => ticks.filter((t) => t.checked).map((t) => t.value);
   [...sorter.group].forEach((g) => { if (g.value && !cards.some((c) => c.dataset.group === g.value)) g.parentElement.remove(); });
-  if (asked.get("skill")) sorter.skill.value = asked.get("skill");
+  ticks.forEach((t) => { t.checked = asked.getAll("skill").includes(t.value); });
   if (asked.get("group")) sorter.group.value = asked.get("group");
-  if (!sorter.skill.value) sorter.skill.value = "";
   const sort = () => {
-    const { group, skill, order, view } = sorter;
+    const { group, order, view } = sorter, skills = chosen();
     const way = order.value === "old" ? 1 : -1;
     list.append(...[...cards].sort((a, b) => way * a.dataset.end.localeCompare(b.dataset.end)));
     list.classList.toggle("as-list", view.value === "list");
-    const shown = cards.filter((c) => { const on = (!group.value || c.dataset.group === group.value) && (!skill.value || c.dataset.skills.split("|").includes(skill.value)); c.hidden = !on; return on; });
-    $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : `No ${what} matches both. Try changing one of them.`;
+    const shown = cards.filter((c) => { const on = (!group.value || c.dataset.group === group.value) && (!skills.length || skills.some((k) => has(c, k))); c.hidden = !on; return on; });
+    $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : `No ${what} matches all of that. Try removing something.`;
+    $("#skill-now").textContent = skills.length > 1 ? `${skills.length} picked` : skills[0] || "All";
+    $(".picker-clear").hidden = !skills.length;
+    $(".picked").replaceChildren(...skills.map((k) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.textContent = k; b.setAttribute("aria-label", `Remove ${k}`);
+      b.addEventListener("click", () => { ticks.find((t) => t.value === k).checked = false; sort(); ($(".picked button") || opener).focus(); });
+      li.append(b); return li;
+    }));
   };
+  /* The list of tools opens and closes like a menu, and stays open while you tick */
+  const openBox = (on) => { box.hidden = !on; opener.setAttribute("aria-expanded", String(on)); };
+  opener.addEventListener("click", () => openBox(box.hidden));
+  $(".picker-done").addEventListener("click", () => { openBox(false); opener.focus(); });
+  $(".picker-clear").addEventListener("click", () => { ticks.forEach((t) => { t.checked = false; }); sort(); ticks[0].focus(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".picker")) openBox(false); });
+  document.addEventListener("keyup", (e) => { if (e.key === "Tab" && !document.activeElement.closest(".picker")) openBox(false); });
+  $(".picker").addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { openBox(false); opener.focus(); } });
   sorter.addEventListener("change", sort);
   sorter.addEventListener("submit", (e) => e.preventDefault());
   sort();
