@@ -24,19 +24,24 @@ Save a square PNG under the exact name below and it appears by itself. Until the
 - IOSH: `images/logos/iosh.png`
 - Header logo: `images/logo-for-light-mode.png` and `images/logo-for-dark-mode.png`, both with a see-through background
 
-Power Apps and Azure DevOps show initials too. To add a logo, copy the `<img>` part from another tool in `index.html`.
+## Colours and corners
+Both are at the top of `style.css`. The palette on the home page reads from there, so it updates itself. `--accent` is the only colour. Gold and blue are as bright and as dark as they can be while still passing the contrast rules, so test any new one.
 
 ## Photos and alt text
 Every photo needs a short description in `alt`. One plain sentence is enough: `alt="Yellow case fitted on a Fire TV remote"`.
 Logos beside their own name should keep `alt=""`, otherwise a screen reader says the name twice.
+To swap a drawing for a photo, replace everything from `<svg` to `</svg>` with `<img src="images/your-photo.jpg" alt="...">`. Inside `projects/` and `case-studies/` the path starts with `../images/`.
 
-## Add a case study
-1. Copy a page in `case-studies/`, rename it and change the text.
-2. In `case-studies/index.html` copy one card, from `<!-- CASE STUDY CARD` to `</article>`. Set `data-company`, `data-skills` (separated by `|`) and `data-end`, the delivery date written as `2025-09`. Add any new company or skill to the filters above the cards.
-3. For the home page, do the same in `index.html`. It shows your best four.
+## Effort on a case study
+Fill in the lines under "Effort and scale". For the T-shirt size, change `<li>M</li>` to `<li class="is-it">M</li>` on the right size, then take `todo-only` off that block.
+
+## Add a case study or project
+1. Copy a page in `case-studies/` or `projects/`, rename it and change the text.
+2. In the `index.html` of that same folder, copy one card, from its `<!-- ... CARD` note to `</article>`. Set `data-group` (company or type), `data-skills` (separated by `|`) and `data-end` (the date, written as `2025-09`). Add any new company, type or skill to the filters above the cards.
+3. If it should be on the home page, copy it into `index.html` in the main folder too.
 4. Copy a line in `search-list.js` so people can find it.
 
-The delivery dates used for sorting are only rough years for now.
+Dates used for sorting are only rough years for now.
 
 ## Publish
 1. Open your repository in VS Code: `Documents\GitHub\whoisnaman.github.io`.

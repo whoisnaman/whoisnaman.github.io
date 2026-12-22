@@ -4,10 +4,11 @@ const $ = (s, from = document) => from.querySelector(s);
 const $$ = (s, from = document) => [...from.querySelectorAll(s)];
 
 /* ---------- 1. Missing logos fall back to initials ---------- */
-$$(".logo img, .brand img, .statement img").forEach((img) => {
+const checkLogos = (from = document) => $$(".logo img, .brand img, .statement img", from).forEach((img) => {
   const drop = () => img.remove();
   if (img.complete && !img.naturalWidth) drop(); else img.addEventListener("error", drop);
 });
+checkLogos();
 
 /* ---------- 2. Light and dark ---------- */
 const switches = $$("[data-theme-switch]");
@@ -15,7 +16,7 @@ const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
 function showTheme(theme) {
   root.dataset.theme = theme;
   switches.forEach((s) => s.setAttribute("aria-checked", String(theme === "dark")));
-  requestAnimationFrame(showContrast);
+  requestAnimationFrame(() => { showContrast(); showColours(); });
 }
 showTheme(root.dataset.theme);
 switches.forEach((s) => s.addEventListener("click", () => {
@@ -34,20 +35,36 @@ if (bigSwitch) new IntersectionObserver(([e]) => { smallSwitch.hidden = e.isInte
 
 /* ---------- 3. The spec ---------- */
 const note = (name) => $(`[data-spec="${name}"]`);
+const hexLight = (h) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => { const [x, y] = [hexLight(a), hexLight(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const setting = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 function showContrast() {
   if (!note("contrast")) return;
-  const light = (colour) => {
-    const [r, g, b] = colour.match(/[\d.]+/g).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const css = getComputedStyle(document.body), a = light(css.color), b = light(css.backgroundColor);
-  const probe = getComputedStyle(root), ink = probe.getPropertyValue("--ink").trim(), page = probe.getPropertyValue("--page").trim();
-  const hex = (h) => light(`${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)}`);
-  const [x, y] = /^#\w{6}$/.test(ink + "") && /^#\w{6}$/.test(page) ? [hex(ink), hex(page)] : [a, b];
-  const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-  note("contrast").textContent = `The accessibility standard. It asks for text contrast of 4.5 to 1. Most text here has ${Math.floor(ratio)} to 1.`;
+  note("contrast").textContent = `The accessibility standard. It asks for text contrast of 4.5 to 1. Most text here has ${Math.floor(contrast(setting("--ink"), setting("--page")))} to 1.`;
   note("mode").textContent = `${root.dataset.theme === "dark" ? "Dark" : "Light"} mode is on. Your choice is remembered.`;
 }
+
+/* The palette reads its colours from style.css, so it is always right */
+const NAMES = {
+  light: { "--page": "Paper", "--panel": "Mist", "--quiet": "Pencil", "--ink": "Ink", "--accent": "Sunlight" },
+  dark: { "--page": "Graphite", "--panel": "Slate", "--quiet": "Silver", "--ink": "Chalk", "--accent": "Moonlight" }
+};
+function showColours() {
+  $$(".swatch").forEach((s) => {
+    const hex = setting(s.dataset.var).toUpperCase();
+    $(".swatch-name", s).textContent = NAMES[root.dataset.theme][s.dataset.var];
+    $(".hex", s).textContent = hex;
+    s.style.color = contrast(hex, "#17181a") >= contrast(hex, "#ffffff") ? "#17181a" : "#ffffff";
+  });
+}
+$$(".swatch").forEach((s) => s.addEventListener("click", async () => {
+  const hex = $(".hex", s).textContent;
+  try { await navigator.clipboard.writeText(hex); $("#palette-note").textContent = `Copied ${hex}.`; }
+  catch { $("#palette-note").textContent = `The code is ${hex}.`; }
+}));
 function showScreen() {
   if (!note("screen")) return;
   const w = window.innerWidth, h = window.innerHeight, k = Math.min(9 / w, 4.6 / h), box = $(".screen");
@@ -56,61 +73,32 @@ function showScreen() {
   $("b", box).textContent = w;
   if (root.scrollWidth <= w) note("screen").textContent = `This is yours, drawn to scale. It's ${w} pixels wide and nothing is cut off.`;
 }
-showContrast(); showScreen();
+showContrast(); showColours(); showScreen();
 window.addEventListener("resize", showScreen);
 
+/* The Tab test. It only starts when someone asks for it, and the three presses stay inside the box.
+   A fourth press moves on as normal, so nobody gets stuck. */
 const tabTest = $(".tab-test");
 if (tabTest) {
-  const key = $("kbd", tabTest), steps = $$(".steps i", tabTest);
-  let presses = 0;
-  if (window.matchMedia("(hover: none)").matches) note("tab").textContent = "Plug in a keyboard and every control still works.";
+  const key = $(".key", tabTest), stopsIn = $$(".stops button", tabTest), say = (t) => { note("tab").textContent = t; };
+  const arm = () => { tabTest.classList.remove("passed"); stopsIn.forEach((b) => { b.tabIndex = 0; b.classList.remove("on"); }); say("Now press Tab three times."); };
+  const rest = () => { stopsIn.forEach((b) => { b.tabIndex = -1; }); };
+  if (window.matchMedia("(hover: none)").matches) say("Plug in a keyboard and every control still works.");
+  key.addEventListener("focus", arm);
+  tabTest.addEventListener("click", () => { arm(); key.focus(); });
+  stopsIn.forEach((b, i) => b.addEventListener("focus", () => {
+    stopsIn.forEach((x, n) => x.classList.toggle("on", n <= i));
+    const left = stopsIn.length - 1 - i;
+    if (left) say(`${left} more to go.`); else { tabTest.classList.add("passed"); say("Test passed. The whole site works like this."); }
+  }));
+  tabTest.addEventListener("focusout", (e) => { if (!tabTest.contains(e.relatedTarget)) rest(); });
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
-    key.classList.add("down");
-    if (presses < steps.length) steps[presses].classList.add("on");
-    presses += 1;
-    if (presses < steps.length) note("tab").textContent = `Nice. ${steps.length - presses} more to go.`;
-    if (presses === steps.length) { tabTest.classList.add("passed"); note("tab").textContent = "Test passed. Every control can be reached this way."; }
+    if (tabTest.contains(document.activeElement)) key.classList.add("down");
+    else if (!e.shiftKey && tabTest.matches(":hover") && !tabTest.classList.contains("passed")) { e.preventDefault(); arm(); key.classList.add("down"); stopsIn[0].focus(); }
   });
   window.addEventListener("keyup", () => key.classList.remove("down"));
 }
-
-/* ---------- 4. The lens over the name ---------- */
-$$(".name-art").forEach((art) => {
-  const circles = $$("[data-lens]", art), W = Number(art.dataset.w), H = Number(art.dataset.h), SIZE = 300;
-  const now = { x: 0, y: H * 0.6, r: 0 }, to = { x: 0, y: H * 0.6, r: 0 };
-  let frame = 0, touched = false;
-  const draw = () => circles.forEach((c) => { c.setAttribute("cx", now.x); c.setAttribute("cy", now.y); c.setAttribute("r", Math.max(0, now.r)); });
-  const step = () => {
-    now.x += (to.x - now.x) * 0.45; now.y += (to.y - now.y) * 0.45; now.r += (to.r - now.r) * 0.22;
-    if (Math.abs(to.x - now.x) + Math.abs(to.y - now.y) + Math.abs(to.r - now.r) < 1) { Object.assign(now, to); frame = 0; } else frame = requestAnimationFrame(step);
-    draw();
-  };
-  const run = () => { if (calm.matches) { Object.assign(now, to); draw(); } else if (!frame) frame = requestAnimationFrame(step); };
-  const follow = (e) => {
-    const box = art.getBoundingClientRect();
-    to.x = ((e.clientX - box.left) / box.width) * W; to.y = ((e.clientY - box.top) / box.height) * H;
-    if (now.r < 2) { now.x = to.x; now.y = to.y; }   /* open where the pointer is, never slide in from somewhere else */
-    to.r = SIZE; touched = true; run();
-  };
-  const leave = () => { to.r = 0; run(); };
-  art.addEventListener("pointerenter", follow);
-  art.addEventListener("pointermove", follow);
-  art.addEventListener("pointerdown", follow);
-  ["pointerleave", "pointercancel"].forEach((n) => art.addEventListener(n, leave));
-  /* One slow pass on arrival, so people know it is there */
-  if (!calm.matches && art.getBoundingClientRect().width) {
-    const began = performance.now() + 500, time = 2600;
-    const pass = (t) => {
-      if (touched) return;
-      const p = Math.min(1, Math.max(0, (t - began) / time)), ease = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
-      now.x = to.x = W * (0.04 + 0.92 * ease); now.y = to.y = H * 0.55; now.r = to.r = SIZE * Math.min(1, p * 8, (1 - p) * 8);
-      draw();
-      if (p < 1) requestAnimationFrame(pass);
-    };
-    requestAnimationFrame(pass);
-  }
-});
 
 /* ---------- About me: words darken as you scroll ---------- */
 const statement = $(".statement");
@@ -209,6 +197,7 @@ if (preview) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     $(".preview-body", preview).replaceChildren($(`#preview-${link.dataset.preview}`).content.cloneNode(true));
+    checkLogos(preview);
     preview.showModal();
     $$(".count-up", preview).forEach(countUp);
   }));
@@ -227,21 +216,29 @@ $$(".pick").forEach((pick) => pick.addEventListener("click", () => {
 /* ---------- The list of every case study ---------- */
 const sorter = $(".sorter");
 if (sorter) {
-  const list = $(".cases"), cards = $$(".case", list), asked = new URLSearchParams(location.search);
+  const list = $(".entries"), cards = $$(".entry", list), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
   if (asked.get("skill")) sorter.skill.value = asked.get("skill");
-  if (asked.get("company")) sorter.company.value = asked.get("company");
+  if (asked.get("group")) sorter.group.value = asked.get("group");
   if (!sorter.skill.value) sorter.skill.value = "";
   const sort = () => {
-    const { company, skill, order } = sorter;
+    const { group, skill, order, view } = sorter;
     const way = order.value === "old" ? 1 : -1;
     list.append(...[...cards].sort((a, b) => way * a.dataset.end.localeCompare(b.dataset.end)));
-    const shown = cards.filter((c) => { const on = (!company.value || c.dataset.company === company.value) && (!skill.value || c.dataset.skills.split("|").includes(skill.value)); c.hidden = !on; return on; });
-    $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : "No case study matches both. Try changing one of them.";
+    list.classList.toggle("as-list", view.value === "list");
+    const shown = cards.filter((c) => { const on = (!group.value || c.dataset.group === group.value) && (!skill.value || c.dataset.skills.split("|").includes(skill.value)); c.hidden = !on; return on; });
+    $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : `No ${what} matches both. Try changing one of them.`;
   };
   sorter.addEventListener("change", sort);
   sorter.addEventListener("submit", (e) => e.preventDefault());
   sort();
 }
+
+/* ---------- Copy my email ---------- */
+$(".copy-mail").addEventListener("click", async (e) => {
+  const say = $(".mail [role=status]");
+  try { await navigator.clipboard.writeText(e.target.dataset.copy); say.textContent = "Copied."; }
+  catch { say.textContent = "Your browser blocked copying. Select the address instead."; }
+});
 
 /* ---------- 7. Tech stack ---------- */
 const tiles = $$(".tile"), aboutTool = $(".about-tool");
@@ -255,7 +252,7 @@ function showTool(tile) {
   if (tile.dataset.link) { $("a", more).href = tile.dataset.link; $("a", more).textContent = tile.dataset.linkText; }
 }
 tiles.forEach((t) => t.addEventListener("click", () => showTool(t)));
-$$(".filters input").forEach((f) => f.addEventListener("change", () => {
+if (tiles.length) $$("#tech-stack .filters input").forEach((f) => f.addEventListener("change", () => {
   const shown = tiles.filter((t) => { const on = f.value === "all" || t.dataset.group === f.value; t.parentElement.hidden = !on; return on; });
   if (shown.length && !shown.includes(tiles.find((t) => t.getAttribute("aria-pressed") === "true"))) showTool(shown[0]);
 }));
@@ -263,35 +260,44 @@ $$(".filters input").forEach((f) => f.addEventListener("change", () => {
 /* ---------- 8. Parts of the walking stick ---------- */
 $$(".dot").forEach((dot) => dot.addEventListener("click", () => {
   $$(".dot").forEach((d) => d.setAttribute("aria-pressed", String(d === dot)));
-  $(".part-text h2").textContent = dot.dataset.name;
+  $(".part-name").textContent = dot.dataset.name;
   $(".part-text p").textContent = dot.dataset.text;
 }));
 
 /* ---------- 9. Search ---------- */
 const finder = $(".finder"), field = $("#find"), results = $(".finder ul"), count = $(".finder .count");
 const base = root.dataset.base || "";
+const START = ["All case studies", "All projects", "Experience", "Contact"], MOST = 6;
+const showAll = $(".show-all"), kinds = $$('input[name="find-type"]');
+let whole = false;
 function search() {
-  const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
-  const all = window.SEARCH || [];
+  const words = field.value.toLowerCase().split(/\s+/).filter(Boolean), kind = kinds.find((k) => k.checked).value;
+  const all = (window.SEARCH || []).filter((i) => !kind || i.type === kind || (kind === "Experience" && i.type === "Education"));
   const found = words.length
     ? all.filter((i) => words.every((w) => `${i.title} ${i.type} ${i.words}`.toLowerCase().includes(w)))
          .sort((a, b) => Number(b.title.toLowerCase().includes(words[0])) - Number(a.title.toLowerCase().includes(words[0])))
-    : all.filter((i) => i.type === "Section" || i.type === "Case study");
-  results.replaceChildren(...found.map((i) => {
+    : kind ? all : all.filter((i) => START.includes(i.title));
+  const shown = whole ? found : found.slice(0, MOST);
+  results.replaceChildren(...shown.map((i) => {
     const li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("strong"), k = document.createElement("span");
-    a.href = base + i.link; t.textContent = i.title; k.textContent = i.type;
+    a.href = base + i.link; t.textContent = i.title; k.textContent = i.type === "Section" ? "" : i.type;
     a.append(t, k); li.append(a); return li;
   }));
-  count.textContent = !words.length ? "Try a skill, a tool or a company." : found.length ? `${found.length} ${found.length === 1 ? "result" : "results"}` : "Nothing found. Try a shorter word, such as data or design.";
+  showAll.hidden = shown.length === found.length;
+  showAll.textContent = `Show all ${found.length}`;
+  count.textContent = !words.length && !kind ? "Try a skill, a tool or a company." : !found.length ? "Nothing found. Try a shorter word, such as data or design." : shown.length < found.length ? `Top ${shown.length} of ${found.length}` : `${found.length} ${found.length === 1 ? "result" : "results"}`;
 }
-function openFinder() { setMenu(false); field.value = ""; search(); finder.showModal(); field.focus(); }
+showAll.addEventListener("click", () => { whole = true; search(); $$("a", results)[MOST]?.focus(); });
+kinds.forEach((k) => k.addEventListener("change", () => { whole = false; search(); }));
+function openFinder() { setMenu(false); field.value = ""; whole = false; kinds[0].checked = true; search(); finder.showModal(); field.focus(); }
 $(".find-button").addEventListener("click", openFinder);
 $(".finder-close").addEventListener("click", () => finder.close());
 finder.addEventListener("click", (e) => { if (e.target === finder) finder.close(); });
-field.addEventListener("input", search);
+field.addEventListener("input", () => { whole = false; search(); });
 results.addEventListener("click", (e) => { if (e.target.closest("a")) finder.close(); });
 finder.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && !(e.key === "Enter" && e.target === field)) return;
+  if (e.target.type === "radio") return;
   const links = $$("a", results), i = links.indexOf(document.activeElement);
   if (e.key === "Enter") { if (links[0] && field.value.trim()) links[0].click(); return; }
   e.preventDefault();
@@ -304,7 +310,7 @@ function openFromLink() {
   const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
   if (!target) return;
   if (target.matches("details")) target.open = true;
-  if (target.matches(".tile")) { const all = $('.filters input[value="all"]'); all.checked = true; all.dispatchEvent(new Event("change")); showTool(target); }
+  if (target.matches(".tile")) { const all = $('#tech-stack .filters input[value="all"]'); all.checked = true; all.dispatchEvent(new Event("change")); showTool(target); }
 }
 window.addEventListener("hashchange", openFromLink);
 openFromLink();
