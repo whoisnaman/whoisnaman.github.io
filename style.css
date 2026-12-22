@@ -265,6 +265,18 @@ a:hover { text-decoration-thickness: 0.16em; }
 .card .text { display: flex; flex-direction: column; flex: 1; padding: 1.5rem; }
 .card h2, .card h3 { font-size: 1.4rem; letter-spacing: -0.02em; }
 .card .kind { margin-bottom: 0.3rem; }
+/* A brand's own logo: small in the corner of its picture, large as the title of its page */
+.panel .cover, .card .cover { position: relative; }
+.cover > .logo { position: absolute; left: 1rem; top: 1rem; z-index: 1; width: 3.75rem; height: 3.75rem; }
+.panel .cover > .logo img, .card .cover > .logo img { width: 100%; height: 100%; padding: 14%; object-fit: contain; }
+h1 .wordmark { width: min(100%, 34rem); height: auto; margin-block: 0.75rem 1.25rem; }
+h1 .wordmark.dukaanji { margin-bottom: 2rem; }
+h1 .wordmark.darpan { width: min(80%, 24rem); }
+/* Channel links under the BhukkadBros summary */
+.watch { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-bottom: 1.25rem; }
+.watch a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; font-weight: 600; }
+.watch svg { flex: none; width: 1.35rem; height: 1.35rem; }
+.page-head .watch { margin: 1.5rem 0 0; }
 .card .text > :is(h2, h3) + p { margin-top: 0.5rem; margin-bottom: 1.25rem; }
 .card .uses { margin-bottom: 1.4rem; }
 .card .button { align-self: flex-start; margin-top: auto; }
@@ -579,7 +591,7 @@ html:not(.drafts) :is(.todo, .todo-only) { display: none !important; }
 }
 @media (min-width: 46rem) {
   .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .social { grid-template-columns: repeat(5, 1fr); }
+  .social { grid-template-columns: repeat(3, 1fr); }
   .social li:last-child { grid-column: auto; }
   /* projects sit side by side and the chosen one opens wide */
   .js .shelf { display: flex; height: 35rem; }

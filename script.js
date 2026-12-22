@@ -319,7 +319,11 @@ function showTool(tile) {
 }
 tiles.forEach((t) => t.addEventListener("click", () => showTool(t)));
 if (tiles.length) $$("#tech-stack .filters input").forEach((f) => f.addEventListener("change", () => {
-  const shown = tiles.filter((t) => { const on = f.value === "all" || t.dataset.group === f.value; t.parentElement.hidden = !on; return on; });
+  /* The Microsoft tab mixes groups, so it is put in A to Z order. The others keep the order in the page */
+  const name = (t) => $(".tool-name", t).textContent;
+  const order = f.value === "microsoft" ? [...tiles].sort((a, b) => name(a).localeCompare(name(b))) : tiles;
+  $(".tiles").append(...order.map((t) => t.parentElement));
+  const shown = order.filter((t) => { const on = f.value === "all" || t.dataset.group.split(" ").includes(f.value); t.parentElement.hidden = !on; return on; });
   if (shown.length && !shown.includes(tiles.find((t) => t.getAttribute("aria-pressed") === "true"))) showTool(shown[0]);
 }));
 

@@ -52,6 +52,16 @@ To swap a drawing for a photo, replace everything from `<svg` to `</svg>` with `
 ## Effort on a case study
 Fill in the lines under "Effort and scale". "Total effort" is the working days everyone spent, added together. Work it out as people x days a week x weeks. Two people on it three days a week for ten weeks is 2 x 3 x 10, so write "About 60 working days across the team". A sensible estimate is fine if you say "about". When a line is filled in, take `todo-only` off it.
 
+## Order of the tech stack
+Groups run Product, Data, AI, Hardware and 3D, Design, Web, with the ones that matter most for product jobs first. Inside a group the tools run A to Z. The Microsoft tab picks out every tool with `microsoft` in its `data-group`, for example `data-group="data microsoft"`, so those tools show in their own group too. To add one, copy a line in the `tiles` list in `index.html`, put it in its A to Z place and save its logo in `images/logos/`. Copy a line in `search-list.js` too.
+
+## Brand names and logos
+Always write DukaanJi™ with a capital D and J and the ™ sign. Web addresses stay in small letters. Its logos and DARPAN By Usha's are in `images/logos/`. 
+- DukaanJi™: `DukaanJi_Full-16.png` in light mode, `DukaanJi_Logo_White-18.png` in dark mode and `FINAL_LOGO-05.png` for the small square.
+- DARPAN By Usha: `DARPAN_Logo.png` in light mode, `DARPAN_Logo_White.png` in dark mode and `DARPAN_Logo-04.png` for the small square.
+
+These copies are trimmed and made smaller so pages load fast. If you replace one, keep the same name and trim the empty space around the logo first.
+
 ## Add a case study or project
 1. Copy a page in `case-studies/` or `projects/`, rename it and change the text.
 2. In the `index.html` of that same folder, copy one card, from its `<!-- ... CARD` note to `</article>`. Set `data-group` (company or type), `data-skills` (separated by `|`) and `data-end` (the date, written as `2025-09`). Add any new company, type or skill to the filters above the cards.
