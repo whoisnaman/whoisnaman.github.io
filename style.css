@@ -478,15 +478,11 @@ th, td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line
 .steer .centre { fill: var(--accent); stroke: none; }
 .steer label { display: block; margin-top: 1rem; font-weight: 600; }
 .steer input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
-.steer dl { display: flex; gap: 2.5rem; margin-top: 0.4rem; }
-.steer dt { color: var(--quiet); }
-.steer dd { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
 
 /* Risks with their scores */
 .risks { display: grid; gap: 1.1rem; margin-block: 1.5rem 1rem; }
-.risks li { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; max-width: 44rem; line-height: 1.4; }
+.risks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem 1rem; max-width: 44rem; line-height: 1.4; }
 .risks b { font-weight: 600; }
-.risks .score { font-weight: 800; font-variant-numeric: tabular-nums; }
 .risks i { grid-column: 1 / -1; width: var(--v); height: 0.7rem; border-radius: 1rem; background: var(--dim); }
 .risks li:first-child i { background: var(--accent); }
 .story .risks p { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--quiet); }

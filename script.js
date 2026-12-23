@@ -394,12 +394,11 @@ if (steer) {
       set(`.rod-${n}`, { points: `${px},0 ${tip.join()} ${end.join()} 0,0` });
       set(`.ray-${n}`, { x1: px, y1: 0, x2: x, y2: y });
       set(`.path-${n}`, { cx: x, cy: y, r: straight ? 0 : Math.hypot(x - px, y) });
-      $(`.deg-${n}`, steer).textContent = `${(w / rad).toFixed(1)}°`;
     });
     set(".ray-back", { x1: 0, y1: BACK, x2: x, y2: straight ? BACK : y }); set(".centre", { cx: x, cy: y });
     set(".hand", { transform: `rotate(${a / rad} 0 280)` });
     $(".rays", steer).style.opacity = straight ? 0 : 1;
-    input.setAttribute("aria-valuetext", straight ? "Straight ahead" : `Inside wheel ${(i / rad).toFixed(1)} degrees, outside wheel ${(o / rad).toFixed(1)} degrees`);
+    input.setAttribute("aria-valuetext", straight ? "Straight ahead" : `Turning right, ${input.value}% of the way. The inside wheel is turned further than the outside one.`);
   };
   input.addEventListener("input", draw); draw();
 }
