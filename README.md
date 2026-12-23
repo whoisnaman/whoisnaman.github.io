@@ -52,6 +52,9 @@ To swap a drawing for a photo, replace everything from `<svg` to `</svg>` with `
 ## Effort on a case study
 Fill in the lines under "Effort and scale". "Total effort" is the working days everyone spent, added together. Work it out as people x days a week x weeks. Two people on it three days a week for ten weeks is 2 x 3 x 10, so write "About 60 working days across the team". A sensible estimate is fine if you say "about". When a line is filled in, take `todo-only` off it.
 
+## The 3D walking stick
+`walking-stick.js` draws it and `three.js` is the free library that makes 3D work in a browser. To change a colour, open `walking-stick.js` and edit the FINISHES list near the top. The model is built from simple shapes, so there is no STL or STEP file for anyone to download. If a browser cannot show 3D, people see `images/walking-stick.png` instead.
+
 ## Order of the tech stack
 Groups run Product, Data, AI, Hardware and 3D, Design, Web, with the ones that matter most for product jobs first. Inside a group the tools run A to Z. The Microsoft tab picks out every tool with `microsoft` in its `data-group`, for example `data-group="data microsoft"`, so those tools show in their own group too. To add one, copy a line in the `tiles` list in `index.html`, put it in its A to Z place and save its logo in `images/logos/`. Copy a line in `search-list.js` too.
 

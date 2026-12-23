@@ -352,6 +352,18 @@ $$(".dot").forEach((dot) => dot.addEventListener("click", () => {
   $(".part-text p").textContent = dot.dataset.text;
 }));
 
+/* The 3D model is large, so it only loads when someone gets near it. Without it the drawing stays */
+const model = $(".model"), here = $('script[src$="script.js"]').src;
+if (model) {
+  const load = (file) => new Promise((done, fail) => { const s = document.createElement("script"); s.src = new URL(file, here); s.onload = done; s.onerror = fail; document.head.append(s); });
+  const close = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    close.disconnect();
+    load("three.js").then(() => load("walking-stick.js")).then(() => window.showWalkingStick(model)).catch(() => {});
+  }, { rootMargin: "900px 0px" });
+  close.observe($(".drawing", model));
+}
+
 /* ---------- 9. Search ---------- */
 const finder = $(".finder"), field = $("#find"), results = $(".finder ul"), count = $(".finder .count");
 const base = root.dataset.base || "";
