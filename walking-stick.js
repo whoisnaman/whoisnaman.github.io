@@ -1,6 +1,6 @@
 /* The 3D walking stick. script.js loads this only when someone gets near it.
-   The shapes are worked out from the isometric drawing, so they show how it looks and are not for making one.
-   One unit here is 100 pixels on the drawing. The top of the plate is height 0. */
+   The shapes follow the engineering drawing, so they show how it looks and are not for making one.
+   The numbers are proportions, not real sizes. The top of the plate is height 0. */
 (function () {
   const T = window.THREE;
 
@@ -9,9 +9,9 @@
   const FINISH = {
     column: { colour: "#ece5d2", shine: 0.42, metal: 0 },   /* CPVC pipe */
     collar: { colour: "#e4dcc5", shine: 0.5, metal: 0 },    /* CPVC union */
-    plate: { colour: "#ffffff", shine: 0.6, metal: 0, wood: ["#d9b27c", "#a87843"] },
-    bolts: { colour: "#d3d6da", shine: 0.3, metal: 1 },
-    springs: { colour: "#b9bdc3", shine: 0.25, metal: 1 },
+    plate: { colour: "#d2d5d9", shine: 0.32, metal: 0.88, paint: true },   /* wood painted metallic silver */
+    bolts: { colour: "#cfd2d7", shine: 0.3, metal: 1 },      /* stainless steel */
+    springs: { colour: "#b2b6bc", shine: 0.25, metal: 1 },    /* steel */
     pads: { colour: "#26272a", shine: 0.8, metal: 0 },      /* rubber */
     ground: { colour: "#b5b4ae", shine: 0.95, metal: 0 },
   };
@@ -24,16 +24,16 @@
     { x: -F, z: F },
     { x: F, z: -F },
   ];
-  const TRAVEL = 0.43;       /* how far a sprung foot hangs below the others on the drawing */
-  const THICK = 0.52;        /* plate */
-  const PAD = 0.5, GROUND = -2.56, SPRING = 0.47, WIRE = 0.065, TURNS = 7;
+  const TRAVEL = 0.37;       /* how far a sprung foot hangs below the others on the drawing */
+  const THICK = 0.56;        /* plate */
+  const PAD = 0.56, GROUND = -2.65, SPRING = 0.47, WIRE = 0.065, TURNS = 7;
 
   const v2 = (list) => list.map(([x, y]) => new T.Vector2(x, y));
   const lathe = (list, n = 72) => new T.LatheGeometry(v2(list), n);
 
   function plateShape() {
     /* A disc with four rounded bites, one between each pair of feet */
-    const R = 4.25, bite = 1.41, off = 4.23, soft = 0.84, s = new T.Shape();
+    const R = 4.23, bite = 1.41, off = 4.23, soft = 0.84, s = new T.Shape();
     const d0 = R - soft, d1 = bite + soft;
     const y = (d0 * d0 - d1 * d1 + off * off) / (2 * off), x = Math.sqrt(d0 * d0 - y * y);
     const rim = Math.atan2(y, x), inward = Math.atan2(off - y, -x);
@@ -47,6 +47,7 @@
       s.absarc(ex, ey, soft, t + Math.PI - inward, t + Math.PI - rim, false);
     }
     s.closePath();
+    s.holes.push(new T.Path().absarc(0, 0, 1.1, 0, Math.PI * 2, true));   /* the opening you see from below */
     return s;
   }
 
@@ -86,21 +87,15 @@
     }
   }
 
-  function woodGrain([light, dark]) {
-    const n = 512, c = document.createElement("canvas"), x = c.getContext("2d");
+  function brushMarks() {
+    /* Paint on wood is never perfectly flat, so this adds a very faint unevenness */
+    const n = 256, c = document.createElement("canvas"), x = c.getContext("2d");
     c.width = c.height = n;
-    const img = x.createImageData(n, n), a = new T.Color(light).convertLinearToSRGB(), b = new T.Color(dark).convertLinearToSRGB();
-    const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
-    const noise = (u, v) => { const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, p = f * f * (3 - 2 * f), q = g * g * (3 - 2 * g); return (hash(i, j) * (1 - p) + hash(i + 1, j) * p) * (1 - q) + (hash(i, j + 1) * (1 - p) + hash(i + 1, j + 1) * p) * q; };
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const u = i / n, v = j / n, bend = noise(u * 2.2, v * 3) * 1.5 + noise(u * 5, v * 8) * 0.25;
-      const ring = (v * 9 + bend) % 1, line = ring ** 3, fine = noise(u * 9, v * 210);
-      const k = Math.min(1, line * 0.6 + fine * 0.32), o = (j * n + i) * 4;
-      img.data[o] = 255 * (a.r + (b.r - a.r) * k); img.data[o + 1] = 255 * (a.g + (b.g - a.g) * k); img.data[o + 2] = 255 * (a.b + (b.b - a.b) * k); img.data[o + 3] = 255;
-    }
+    const img = x.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) { const v = 118 + Math.random() * 20; img.data.set([v, v, v, 255], i * 4); }
     x.putImageData(img, 0, 0);
     const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.115, 0.115); t.offset.set(0.5, 0.5); t.anisotropy = 8;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.5, 0.5);
     return t;
   }
 
@@ -125,7 +120,7 @@
     scene.add(sun);
 
     /* ---------- Build it ---------- */
-    const parts = {}, finish = (name) => { const f = FINISH[name]; return new T.MeshStandardMaterial({ color: f.colour, roughness: f.shine, metalness: f.metal, map: f.wood ? woodGrain(f.wood) : null }); };
+    const parts = {}, finish = (name) => { const f = FINISH[name]; return new T.MeshStandardMaterial({ color: f.colour, roughness: f.shine, metalness: f.metal, bumpMap: f.paint ? brushMarks() : null, bumpScale: 0.6 }); };
     const add = (part, shape, look, to = scene) => {
       const mesh = new T.Mesh(shape, look);
       mesh.castShadow = mesh.receiveShadow = true;
@@ -134,19 +129,21 @@
     };
     const pipe = finish("column"), union = finish("collar"), wood = finish("plate"), rubber = [finish("pads"), finish("pads")], steel = finish("bolts"), nutSteel = finish("bolts"), wire = finish("springs");
 
-    add("Central column", lathe([[0.7, 0.05], [0.7, 3.24], [0.72, 3.26], [0.78, 3.26], [0.8, 3.24], [0.8, 0.05]]), pipe);
-    add("Knurled collar", lathe([[1.46, 0], [1.51, 0.05], [1.51, 1.12], [1.38, 1.25], [0.9, 1.25], [0.85, 1.2], [0.85, 0.9]]), union);
-    const rib = new T.BoxGeometry(0.1, 0.9, 0.16);
+    add("Central column", lathe([[0.7, 0.05], [0.7, 3.11], [0.72, 3.13], [0.78, 3.13], [0.8, 3.11], [0.8, 0.05]]), pipe);
+    add("Knurled collar", lathe([[1.46, 0], [1.51, 0.05], [1.51, 1.23], [1.42, 1.32], [0.9, 1.32], [0.85, 1.27], [0.85, 0.9]]), union);
+    add("Knurled collar", lathe([[1.1, -0.3], [0.8, 0.02], [0.7, 0.02], [0.7, 0.3]]), union);
+    const rib = new T.BoxGeometry(0.1, 0.96, 0.16);
     for (let i = 0; i < 24; i++) { const a = (i + 0.5) / 24 * Math.PI * 2, m = add("Knurled collar", rib, union); m.position.set(Math.sin(a) * 1.5, 0.52, Math.cos(a) * 1.5); m.rotation.y = a; }
 
     const flat = new T.ExtrudeGeometry(plateShape(), { depth: THICK - 0.24, bevelThickness: 0.12, bevelSize: 0.12, bevelOffset: -0.12, bevelSegments: 4, curveSegments: 28 });
     flat.rotateX(-Math.PI / 2); flat.translate(0, -THICK + 0.12, 0);
     const spot = flat.attributes.position, uv = flat.attributes.uv;
-    for (let i = 0; i < spot.count; i++) uv.setXY(i, spot.getX(i), spot.getZ(i) + spot.getY(i) * 0.8);   /* the grain runs over the edge without a seam */
+    for (let i = 0; i < spot.count; i++) uv.setXY(i, spot.getX(i), spot.getZ(i) + spot.getY(i) * 0.8);   /* the texture runs over the edge without a seam */
     add("Support plate", flat, wood);
 
     const washer = lathe([[0.36, 0], [0.75, 0], [0.75, 0.07], [0.72, 0.09], [0.36, 0.09]], 48), nut = hexNut(0.6, 0.53);
-    const pad = lathe([[0, 0], [1.37, 0], [1.41, 0.04], [1.41, 0.35], [1.26, PAD], [0, PAD]]), foot = lathe([[0.49, 0], [0.47, 0.06], [0.38, 0.12], [0.34, 0.22]], 40);
+    const pad = lathe([[0, 0], [1.36, 0], [1.39, 0.04], [1.39, 0.42], [1.25, PAD], [0, PAD]]), foot = lathe([[0.49, 0], [0.47, 0.06], [0.38, 0.12], [0.34, 0.22]], 40);
+    const flange = lathe([[0.34, -0.14], [0.5, -0.14], [0.55, -0.11], [0.55, 0]], 48);
     const paver = (() => {
       const s = new T.Shape(), w = 2.14, r = 0.16;
       s.moveTo(-w + r, -w); s.absarc(w - r, -w + r, r, -Math.PI / 2, 0); s.absarc(w - r, w - r, r, 0, Math.PI / 2); s.absarc(-w + r, w - r, r, Math.PI / 2, Math.PI); s.absarc(-w + r, -w + r, r, Math.PI, Math.PI * 1.5);
@@ -161,11 +158,11 @@
       leg.position.set(f.x, 0, f.z); scene.add(leg);
       const w = add("Hex nut", washer, nutSteel); w.position.set(f.x, 0, f.z);
       const n = add("Hex nut", nut, nutSteel, leg); n.rotation.y = 0.12 + i * 0.35;
-      const shaft = add(kind, bolt(GROUND + PAD - 0.02 - (f.sprung ? TRAVEL : 0), 0.9, 0.75), steel, leg);
+      const shaft = add(kind, bolt(GROUND + PAD - 0.02 - (f.sprung ? TRAVEL : 0), 0.78, 0.62), steel, leg);
       n.position.y = 0.09;
       const p = add(kind, pad, rubber[f.sprung ? 0 : 1], leg);
       p.position.y = GROUND - (f.sprung ? TRAVEL : 0);
-      if (!f.sprung) { const c = add(kind, foot, steel, leg); c.position.y = GROUND + PAD; }
+      if (!f.sprung) { const c = add(kind, foot, steel, leg); c.position.y = GROUND + PAD; const rim = add(kind, flange, steel, leg); rim.position.y = -THICK; }
       const g = new T.Mesh(paver, stone); g.receiveShadow = true; g.castShadow = true;
       g.position.set(Math.sign(f.x) * 2.2, GROUND, Math.sign(f.z) * 2.2); ground.add(g);
       if (f.sprung) { const coil = add("Compression spring", new T.BufferGeometry(), wire); coil.position.set(f.x, 0, f.z); moving.push({ f, leg, g, coil }); }
@@ -276,7 +273,7 @@
 
     /* ---------- Put it on the page ---------- */
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "3D model of the walking stick base. A pipe stands in a ribbed collar on a wooden plate. Four feet hang from the plate, and the two with springs are opposite each other.");
+    canvas.setAttribute("aria-label", "3D model of the walking stick base. A pipe stands in a ribbed collar on a silver plate. Four feet hang from the plate, and the two with springs are opposite each other.");
     box.prepend(canvas); model.classList.add("is-3d"); tools.hidden = false;
     new ResizeObserver(() => { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(box.clientWidth, box.clientHeight, false); draw(performance.now()); }).observe(box);
     new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

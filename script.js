@@ -169,17 +169,26 @@ if (stops.length) {
 
 /* ---------- 6. Project panels ---------- */
 const panels = $$(".panel");
-function openPanel(panel) {
-  panels.forEach((p) => {
-    const on = p === panel;
-    p.classList.toggle("is-open", on);
-    $("h3 button", p).setAttribute("aria-expanded", String(on));
-  });
+/* The plus opens a project and the minus closes it again */
+function flipPanel(p) {
+  const on = p.classList.toggle("is-open");
+  $("h3 button", p).setAttribute("aria-expanded", String(on));
 }
 panels.forEach((p) => {
-  $("h3 button", p).addEventListener("click", () => openPanel(p));
-  $(".cover", p).addEventListener("click", () => openPanel(p));
+  $("h3 button", p).addEventListener("click", () => flipPanel(p));
+  $(".cover", p).addEventListener("click", () => flipPanel(p));
 });
+
+/* ---------- The timeline keeps itself up to date ----------
+   It always ends with the current year, and any role marked data-now stretches to today */
+const today = new Date(), year = today.getFullYear(), FIRST = 2015;
+const soFar = (today - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1));
+$$(".this-year").forEach((s) => { s.textContent = year; });
+if ($(".axis")) {
+  root.style.setProperty("--years", year - FIRST + 1);
+  $$(".axis ol").forEach((ol) => ol.replaceChildren(...Array.from({ length: year - FIRST + 1 }, (_, i) => { const li = document.createElement("li"); li.textContent = FIRST + i; return li; })));
+  $$(".lane [data-now]").forEach((bar) => bar.style.setProperty("--to", (year - FIRST + soFar).toFixed(3)));
+}
 
 /* ---------- Experience and education slide open and closed ---------- */
 $$(".role").forEach((role) => {
@@ -362,6 +371,37 @@ if (model) {
     load("three.js").then(() => load("walking-stick.js")).then(() => window.showWalkingStick(model)).catch(() => {});
   }, { rootMargin: "900px 0px" });
   close.observe($(".drawing", model));
+}
+
+/* ---------- The go-kart steering ----------
+   Works out each front wheel from the shape of the linkage: two arms, two rods and the plate between them */
+const steer = $(".steer");
+if (steer) {
+  const PIVOT = 374.65, ARM = 76.2, ROD = 340.09, PLATE = 101.6, HALF = 16, FULL = 21.34, BACK = 1096, rad = Math.PI / 180;
+  const turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const arm = (side, a) => { const [x, y] = turn(-side * ARM * Math.cos(75 * rad), ARM * Math.sin(75 * rad), a); return [side * PIVOT + x, y]; };
+  const solve = (side, end) => { let a = 0; const off = (t) => { const p = arm(side, t); return Math.hypot(p[0] - end[0], p[1] - end[1]) - ROD; }; for (let i = 0; i < 12; i++) a -= off(a) / ((off(a + 1e-5) - off(a)) / 1e-5); return a; };
+  const input = $("input", steer), set = (sel, o) => Object.entries(o).forEach(([k, v]) => $(sel, steer).setAttribute(k, v));
+  const draw = () => {
+    const a = input.value / 100 * FULL * rad, ends = [turn(-HALF, PLATE, a), turn(HALF, PLATE, a)];
+    const out = solve(-1, ends[0]), inn = solve(1, ends[1]);
+    /* The report's own figures at full lock are 38.80 and 27.07 degrees, so the drawing is scaled to finish there */
+    const wheels = [["out", -PIVOT, out * 27.07 / 27.89, ends[0], arm(-1, out)], ["in", PIVOT, inn * 38.8 / 38.3, ends[1], arm(1, inn)]];
+    const [o, i] = [wheels[0][2], wheels[1][2]], straight = o < 0.004;
+    const x = straight ? 1e6 : (PIVOT * Math.tan(i) + PIVOT * Math.tan(o)) / (Math.tan(i) - Math.tan(o)), y = straight ? 0 : (x + PIVOT) * Math.tan(o);
+    wheels.forEach(([n, px, w, end, tip]) => {
+      set(`.wheel-${n}`, { transform: `translate(${px} 0) rotate(${w / rad})` });
+      set(`.rod-${n}`, { points: `${px},0 ${tip.join()} ${end.join()} 0,0` });
+      set(`.ray-${n}`, { x1: px, y1: 0, x2: x, y2: y });
+      set(`.path-${n}`, { cx: x, cy: y, r: straight ? 0 : Math.hypot(x - px, y) });
+      $(`.deg-${n}`, steer).textContent = `${(w / rad).toFixed(1)}°`;
+    });
+    set(".ray-back", { x1: 0, y1: BACK, x2: x, y2: straight ? BACK : y }); set(".centre", { cx: x, cy: y });
+    set(".hand", { transform: `rotate(${a / rad} 0 280)` });
+    $(".rays", steer).style.opacity = straight ? 0 : 1;
+    input.setAttribute("aria-valuetext", straight ? "Straight ahead" : `Inside wheel ${(i / rad).toFixed(1)} degrees, outside wheel ${(o / rad).toFixed(1)} degrees`);
+  };
+  input.addEventListener("input", draw); draw();
 }
 
 /* ---------- 9. Search ---------- */

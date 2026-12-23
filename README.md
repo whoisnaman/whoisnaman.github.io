@@ -20,7 +20,7 @@ Search the folder in VS Code (Ctrl+Shift+F) for `To add`. When you fill one in:
 - "To add" text can still be found in the page's code online, so keep anything private out of it.
 
 ## Hidden pages
-Some pages are too short to show yet: the CRM data cleanse, the AI automation, the MBA dissertation and the go-kart. You see them on your computer with a "Hidden online" label. Visitors don't.
+Some pages are too short to show yet: the CRM data cleanse and the AI automation. You see them on your computer with a "Hidden online" label. Visitors don't.
 
 When one is ready:
 1. In its own page, delete the `noindex` line near the top, delete the `not-ready` block and take `todo-only` out of `<article class="todo-only">`.
@@ -54,6 +54,12 @@ Fill in the lines under "Effort and scale". "Total effort" is the working days e
 
 ## The 3D walking stick
 `walking-stick.js` draws it and `three.js` is the free library that makes 3D work in a browser. To change a colour, open `walking-stick.js` and edit the FINISHES list near the top. The model is built from simple shapes, so there is no STL or STEP file for anyone to download. If a browser cannot show 3D, people see `images/walking-stick.png` instead.
+
+## The timeline
+It looks after itself. It always ends with the current year, and your current job stretches to today. When a job ends, change its dates in the text, then in the same block delete `data-now` and set `--to` to the years since the start of 2015. September 2027 is 12.67.
+
+## Reports and certificates
+Your dissertation and the go-kart reports are not in this folder and should not be added, because everything here is public. The walking stick certificate has its addresses covered. If you replace that picture, cover them again first.
 
 ## Order of the tech stack
 Groups run Product, Data, AI, Hardware and 3D, Design, Web, with the ones that matter most for product jobs first. Inside a group the tools run A to Z. The Microsoft tab picks out every tool with `microsoft` in its `data-group`, for example `data-group="data microsoft"`, so those tools show in their own group too. To add one, copy a line in the `tiles` list in `index.html`, put it in its A to Z place and save its logo in `images/logos/`. Copy a line in `search-list.js` too.
