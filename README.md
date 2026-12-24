@@ -91,3 +91,12 @@ There are six, at the top of `style.css`: small, body, lead, heading, title and 
 
 ## Privacy page
 `privacy.html` says what the site remembers. If you add analytics, a contact form or anything that loads from another website, update it first. When you move to Cloudflare, change "hosted by GitHub" to "hosted by Cloudflare".
+
+## Tools
+The list is `T_` order in the page: the nine main tools first, then the rest, with "Used before" ones last. On phones only the first nine show until someone presses "Show all". A tile with `class="extra"` is one of the hidden ones. Search uses the same order.
+
+## Recommendations
+Copy one `<figure class="rec">` in `index.html` and change the words, the name, the company and the year. Keep the words exactly as they are on LinkedIn. You can leave sentences off the start or the end.
+
+## Drop-down menus
+All of them share the same look. `class="picker"` lets people tick several things and `class="picker one"` lets them choose one.

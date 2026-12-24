@@ -138,7 +138,8 @@ if (statement && !calm.matches) {
 /* ---------- Numbers count up when you reach them ---------- */
 function countUp(el) {
   const end = el.textContent, m = end.match(/[\d.]+/);
-  if (!m || calm.matches) return;
+  /* Small whole numbers just appear. Counting to 1 would show 0.1, 0.2 and so on */
+  if (!m || calm.matches || (parseFloat(m[0]) < 10 && !m[0].includes("."))) return;
   const goal = parseFloat(m[0]), places = goal < 10 ? 1 : 0, began = performance.now();
   el.style.minWidth = `${el.offsetWidth}px`;
   const step = (t) => {
@@ -292,15 +293,37 @@ $$(".pick").forEach((pick) => pick.addEventListener("click", () => {
   $(".how a").href = pick.dataset.link;
 }));
 
+/* ---------- Drop-down menus ----------
+   Tools and skills lets you tick several. The others let you choose one, then close */
+$$(".picker").forEach((picker) => {
+  const opener = $(".drop", picker), box = $(".picker-list", picker), one = picker.classList.contains("one"), done = $(".picker-done", picker);
+  const show = (on) => { box.hidden = !on; opener.setAttribute("aria-expanded", String(on)); };
+  const shut = () => { show(false); opener.focus(); };
+  opener.addEventListener("click", () => { show(box.hidden); if (one && !box.hidden) $("input:checked", box).focus(); });
+  if (done) done.addEventListener("click", shut);
+  document.addEventListener("click", (e) => { if (!picker.contains(e.target)) show(false); });
+  document.addEventListener("keyup", (e) => { if (e.key === "Tab" && !picker.contains(document.activeElement)) show(false); });
+  picker.addEventListener("keydown", (e) => {
+    if (box.hidden) return;
+    if (e.key === "Escape" || (one && e.key === "Enter" && e.target.type === "radio")) { e.preventDefault(); shut(); }
+  });
+  if (!one) return;
+  const say = () => { $("span", opener).textContent = $(".tick:has(input:checked) span", box).textContent; };
+  box.addEventListener("change", say);
+  /* A real click closes the menu. The arrow keys only move the choice */
+  box.addEventListener("click", (e) => { if (e.target.closest(".tick") && e.detail > 0) shut(); });
+  say();
+});
+
 /* ---------- The list of every case study ---------- */
 const sorter = $(".sorter");
 if (sorter) {
   const list = $(".entries"), cards = $$(".entry", list).filter((c) => !hiddenOnline(c)), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
   /* Only offer choices that lead somewhere */
-  const has = (c, k) => c.dataset.skills.split("|").includes(k);
-  $$(".tick", sorter).forEach((t) => { if (!cards.some((c) => has(c, $("input", t).value))) t.remove(); });
-  const ticks = $$(".tick input", sorter), opener = $(".picker .drop"), box = $(".picker-list"), chosen = () => ticks.filter((t) => t.checked).map((t) => t.value);
-  [...sorter.group].forEach((g) => { if (g.value && !cards.some((c) => c.dataset.group === g.value)) g.parentElement.remove(); });
+  const has = (c, k) => c.dataset.skills.split("|").includes(k), inGroup = (c, g) => c.dataset.group.split("|").includes(g);
+  $$('.tick:has([type="checkbox"])', sorter).forEach((t) => { if (!cards.some((c) => has(c, $("input", t).value))) t.remove(); });
+  const ticks = $$('.tick [type="checkbox"]', sorter), opener = $(".picker .drop", sorter), chosen = () => ticks.filter((t) => t.checked).map((t) => t.value);
+  [...sorter.group].forEach((g) => { if (g.value && !cards.some((c) => inGroup(c, g.value))) g.parentElement.remove(); });
   ticks.forEach((t) => { t.checked = asked.getAll("skill").includes(t.value); });
   if (asked.get("group")) sorter.group.value = asked.get("group");
   const sort = () => {
@@ -308,7 +331,7 @@ if (sorter) {
     const way = order.value === "old" ? 1 : -1;
     list.append(...[...cards].sort((a, b) => way * a.dataset.end.localeCompare(b.dataset.end)));
     list.classList.toggle("as-list", view.value === "list");
-    const shown = cards.filter((c) => { const on = (!group.value || c.dataset.group === group.value) && (!skills.length || skills.some((k) => has(c, k))); c.hidden = !on; return on; });
+    const shown = cards.filter((c) => { const on = (!group.value || inGroup(c, group.value)) && (!skills.length || skills.some((k) => has(c, k))); c.hidden = !on; return on; });
     $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : `No ${what} matches all of that. Try removing something.`;
     $("#skill-now").textContent = skills.length > 1 ? `${skills.length} picked` : skills[0] || "All";
     $(".picker-clear").hidden = !skills.length;
@@ -319,30 +342,29 @@ if (sorter) {
       li.append(b); return li;
     }));
   };
-  /* The list of tools opens and closes like a menu, and stays open while you tick */
-  const openBox = (on) => { box.hidden = !on; opener.setAttribute("aria-expanded", String(on)); };
-  opener.addEventListener("click", () => openBox(box.hidden));
-  $(".picker-done").addEventListener("click", () => { openBox(false); opener.focus(); });
   $(".picker-clear").addEventListener("click", () => { ticks.forEach((t) => { t.checked = false; }); sort(); ticks[0].focus(); });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".picker")) openBox(false); });
-  document.addEventListener("keyup", (e) => { if (e.key === "Tab" && !document.activeElement.closest(".picker")) openBox(false); });
-  $(".picker").addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { openBox(false); opener.focus(); } });
   sorter.addEventListener("change", sort);
   sorter.addEventListener("submit", (e) => e.preventDefault());
   sort();
 }
 
-/* ---------- Copy my email ---------- */
-$(".copy-mail").addEventListener("click", async (e) => {
-  const say = $(".mail [role=status]");
-  try { await navigator.clipboard.writeText(e.target.dataset.copy); say.textContent = "Copied."; }
-  catch { say.textContent = "Your browser blocked copying. Select the address instead."; }
-});
+/* ---------- Copy my email, at the top and at the bottom ---------- */
+$$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const say = $('[role="status"]', b.parentElement), words = $(".reach-text", b);
+  let told = "Copied.";
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { told = "Your browser blocked copying. Select the address instead."; }
+  say.textContent = told;
+  if (!words) return;
+  /* The button at the top answers for itself, then goes back to the address */
+  if (told !== "Copied.") { location.href = `mailto:${b.dataset.copy}`; return; }
+  b.style.minWidth = `${b.offsetWidth}px`; words.textContent = "Copied";
+  clearTimeout(b.wait);
+  b.wait = setTimeout(() => { words.textContent = b.dataset.copy; b.style.minWidth = ""; say.textContent = ""; }, 2000);
+}));
 
 /* ---------- 7. Tech stack ---------- */
 const tiles = $$(".tile"), aboutTool = $(".about-tool");
-function showTool(tile) {
-  tiles.forEach((t) => t.setAttribute("aria-pressed", String(t === tile)));
+function fillTool(tile) {
   $(".logo", aboutTool).replaceWith($(".logo", tile).cloneNode(true));
   $("h3", aboutTool).textContent = $(".tool-name", tile).textContent;
   $(".what", aboutTool).textContent = tile.dataset.what;
@@ -351,15 +373,57 @@ function showTool(tile) {
   more.hidden = !ready;
   if (tile.dataset.link) { $("a", more).href = tile.dataset.link; $("a", more).textContent = tile.dataset.linkText; }
 }
-tiles.forEach((t) => t.addEventListener("click", () => showTool(t)));
-if (tiles.length) $$("#tech-stack .filters input").forEach((f) => f.addEventListener("change", () => {
-  /* The Microsoft tab mixes groups, so it is put in A to Z order. The others keep the order in the page */
-  const name = (t) => $(".tool-name", t).textContent;
-  const order = f.value === "microsoft" ? [...tiles].sort((a, b) => name(a).localeCompare(name(b))) : tiles;
-  $(".tiles").append(...order.map((t) => t.parentElement));
-  const shown = order.filter((t) => { const on = f.value === "all" || t.dataset.group.split(" ").includes(f.value); t.parentElement.hidden = !on; return on; });
-  if (shown.length && !shown.includes(tiles.find((t) => t.getAttribute("aria-pressed") === "true"))) showTool(shown[0]);
-}));
+if (tiles.length) {
+  const kit = $(".kit"), grid = $(".tiles"), all = $(".more-tools"), side = window.matchMedia("(min-width: 52rem)");
+  const answer = document.createElement("li"), chips = $$("#tech-stack .filters input"), menuChoices = $$('input[name="group-menu"]');
+  answer.className = "answer";
+  let picked = tiles[0], openHere = false;
+  /* On a wide screen the words sit beside the tools. On a small one they open under the row you tapped */
+  function place() {
+    tiles.forEach((t) => {
+      t.setAttribute("aria-pressed", String(t === picked && (side.matches || openHere)));
+    });
+    if (side.matches) { answer.remove(); kit.prepend(aboutTool); aboutTool.hidden = false; return; }
+    answer.remove(); answer.append(aboutTool);
+    aboutTool.hidden = !openHere;
+    if (!openHere) return;
+    const row = picked.parentElement.offsetTop, last = tiles.map((t) => t.parentElement).filter((li) => li.offsetParent && li.offsetTop === row).pop();
+    if (last) last.after(answer);
+  }
+  window.showTool = (tile, tapped) => {
+    openHere = !(tapped && openHere && tile === picked);
+    picked = tile; fillTool(tile); place();
+  };
+  tiles.forEach((t) => t.addEventListener("click", () => showTool(t, !side.matches)));
+  /* Phones start with the main tools. This button shows the rest */
+  const few = (on) => { grid.classList.toggle("few", on); all.setAttribute("aria-expanded", String(!on)); all.textContent = on ? all.dataset.all : "Show fewer tools"; };
+  all.addEventListener("click", () => {
+    const opening = grid.classList.contains("few");
+    few(opening ? false : true);
+    if (!opening && picked.parentElement.classList.contains("extra")) openHere = false;
+    place();
+    if (opening) $(".extra .tile", grid).focus({ preventScroll: true }); else grid.scrollIntoView({ block: "start" });
+  });
+  few(true);
+  function group(value) {
+    [...chips, ...menuChoices].forEach((c) => { c.checked = c.value === value; });
+    $("#tools-shown-now").textContent = $(".tick:has(input:checked) span", $("#tools-shown")).textContent;
+    /* The Microsoft tab mixes groups, so it is put in A to Z order. The others keep the order in the page */
+    const name = (t) => $(".tool-name", t).textContent;
+    const order = value === "microsoft" ? [...tiles].sort((a, b) => name(a).localeCompare(name(b))) : tiles;
+    grid.append(...order.map((t) => t.parentElement));
+    const shown = order.filter((t) => { const on = value === "all" || t.dataset.group.split(" ").includes(value); t.parentElement.hidden = !on; return on; });
+    all.hidden = value !== "all"; few(value === "all");
+    if (!shown.includes(picked)) { picked = shown[0]; fillTool(picked); openHere = false; }
+    if (value === "all" && picked.parentElement.classList.contains("extra")) openHere = false;
+    place();
+  }
+  [...chips, ...menuChoices].forEach((c) => c.addEventListener("change", () => group(c.value)));
+  window.findTool = (tile) => { group("all"); if (tile.parentElement.classList.contains("extra")) few(false); openHere = false; showTool(tile); };
+  side.addEventListener("change", place);
+  window.addEventListener("resize", () => { if (!side.matches && openHere) place(); });
+  place();
+}
 
 /* ---------- 8. Parts of the walking stick ---------- */
 $$(".dot").forEach((dot) => dot.addEventListener("click", () => {
@@ -459,7 +523,7 @@ function openFromLink() {
   const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
   if (!target) return;
   if (target.matches("details")) target.open = true;
-  if (target.matches(".tile")) { const all = $('#tech-stack .filters input[value="all"]'); all.checked = true; all.dispatchEvent(new Event("change")); showTool(target); }
+  if (target.matches(".tile")) { findTool(target); target.scrollIntoView({ block: "center" }); }
 }
 window.addEventListener("hashchange", openFromLink);
 openFromLink();
