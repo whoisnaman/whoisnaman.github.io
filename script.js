@@ -35,6 +35,13 @@ deviceDark.addEventListener("change", (e) => {
   try { saved = localStorage.getItem("theme"); } catch { /* storage is blocked */ }
   if (!saved) showTheme(e.matches ? "dark" : "light");
 });
+/* The button on the Privacy page */
+const forget = $(".forget-theme");
+if (forget) forget.addEventListener("click", () => {
+  try { localStorage.removeItem("theme"); } catch { /* nothing was saved */ }
+  showTheme(deviceDark.matches ? "dark" : "light");
+  forget.nextElementSibling.textContent = "Done. The site now follows your device.";
+});
 /* On the home page the small switch appears once the big one has scrolled away */
 const bigSwitch = $(".switch"), smallSwitch = $(".icon[data-theme-switch]");
 if (bigSwitch) new IntersectionObserver(([e]) => { smallSwitch.hidden = e.isIntersecting; }, { rootMargin: "-72px 0px 0px 0px" }).observe(bigSwitch);
@@ -77,7 +84,7 @@ function showScreen() {
   box.style.setProperty("--sw", `${Math.max(3, w * k)}rem`);
   box.style.setProperty("--sh", `${Math.max(2, h * k)}rem`);
   $("b", box).textContent = w;
-  if (root.scrollWidth <= w) note("screen").textContent = `This is yours, drawn to scale. It's ${w} pixels wide and nothing is cut off.`;
+  if (root.scrollWidth <= w) note("screen").textContent = `This is yours, drawn to scale. It’s ${w} pixels wide and nothing is cut off.`;
 }
 showContrast(); showColours(); showScreen();
 window.addEventListener("resize", showScreen);
@@ -385,7 +392,7 @@ if (steer) {
   const draw = () => {
     const a = input.value / 100 * FULL * rad, ends = [turn(-HALF, PLATE, a), turn(HALF, PLATE, a)];
     const out = solve(-1, ends[0]), inn = solve(1, ends[1]);
-    /* The report's own figures at full lock are 38.80 and 27.07 degrees, so the drawing is scaled to finish there */
+    /* The report’s own figures at full lock are 38.80 and 27.07 degrees, so the drawing is scaled to finish there */
     const wheels = [["out", -PIVOT, out * 27.07 / 27.89, ends[0], arm(-1, out)], ["in", PIVOT, inn * 38.8 / 38.3, ends[1], arm(1, inn)]];
     const [o, i] = [wheels[0][2], wheels[1][2]], straight = o < 0.004;
     const x = straight ? 1e6 : (PIVOT * Math.tan(i) + PIVOT * Math.tan(o)) / (Math.tan(i) - Math.tan(o)), y = straight ? 0 : (x + PIVOT) * Math.tan(o);

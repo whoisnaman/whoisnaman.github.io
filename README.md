@@ -85,3 +85,9 @@ Dates used for sorting are only rough years for now.
 3. Copy in everything from inside this folder, so `index.html` sits at the top level.
 4. In VS Code open Source Control, type a message, press Commit, then Sync Changes.
 5. After a few minutes check https://whoisnaman.github.io and press Ctrl+F5 to skip the saved copy.
+
+## Type sizes
+There are six, at the top of `style.css`: small, body, lead, heading, title and name. Change a size there and it changes everywhere. When you add something new, use one of these instead of a new size.
+
+## Privacy page
+`privacy.html` says what the site remembers. If you add analytics, a contact form or anything that loads from another website, update it first. When you move to Cloudflare, change "hosted by GitHub" to "hosted by Cloudflare".
