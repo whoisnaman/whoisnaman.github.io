@@ -19,12 +19,12 @@
   /* ---------- Feet. The two with springs sit opposite each other ---------- */
   const F = 2.44;
   const FEET = [
-    { x: F, z: F, sprung: true, way: -1 },
-    { x: -F, z: -F, sprung: true, way: 1 },
+    { x: F, z: F, sprung: true, way: 1 },
+    { x: -F, z: -F, sprung: true, way: -1 },
     { x: -F, z: F },
     { x: F, z: -F },
   ];
-  const TRAVEL = 0.37;       /* how far a sprung foot hangs below the others on the drawing */
+  const RISE = 0.5;          /* how far the ground can push a sprung foot up */
   const THICK = 0.56;        /* plate */
   const PAD = 0.56, GROUND = -2.65, SPRING = 0.47, WIRE = 0.065, TURNS = 7;
 
@@ -158,10 +158,10 @@
       leg.position.set(f.x, 0, f.z); scene.add(leg);
       const w = add("Hex nut", washer, nutSteel); w.position.set(f.x, 0, f.z);
       const n = add("Hex nut", nut, nutSteel, leg); n.rotation.y = 0.12 + i * 0.35;
-      const shaft = add(kind, bolt(GROUND + PAD - 0.02 - (f.sprung ? TRAVEL : 0), 0.78, 0.62), steel, leg);
+      const shaft = add(kind, bolt(GROUND + PAD - 0.02, 0.78, 0.62), steel, leg);
       n.position.y = 0.09;
       const p = add(kind, pad, rubber[f.sprung ? 0 : 1], leg);
-      p.position.y = GROUND - (f.sprung ? TRAVEL : 0);
+      p.position.y = GROUND;
       if (!f.sprung) { const c = add(kind, foot, steel, leg); c.position.y = GROUND + PAD; const rim = add(kind, flange, steel, leg); rim.position.y = -THICK; }
       const g = new T.Mesh(paver, stone); g.receiveShadow = true; g.castShadow = true;
       g.position.set(Math.sign(f.x) * 2.2, GROUND, Math.sign(f.z) * 2.2); ground.add(g);
@@ -169,16 +169,17 @@
       shaft.name = "bolt";
     });
 
-    /* tilt runs from -1 to 1. One sprung foot goes down as the other goes up */
+    /* The springs push the feet down, so each nut rests on the plate. When the ground pushes a foot up,
+       the spring squashes and the bolt and nut rise with it. t runs from -1 (one sprung foot) to 1 (the other) */
     let level = 0;
     function setGround(t) {
       level = t;
       moving.forEach(({ f, leg, g, coil }) => {
-        const drop = t * f.way * TRAVEL;                      /* how far this paving stone has moved */
-        g.position.y = GROUND + drop;
-        leg.position.y = TRAVEL + drop;                       /* the foot, its bolt and its nut ride with it */
+        const lift = Math.max(0, t * f.way) * RISE;          /* how far this paving stone has come up */
+        g.position.y = GROUND + lift;
+        leg.position.y = lift;                               /* the foot, its bolt and its nut ride with it */
         coil.geometry.dispose();
-        coil.geometry = new T.TubeGeometry(new Coil(GROUND + PAD + drop, -THICK), TURNS * 26, WIRE, 10);
+        coil.geometry = new T.TubeGeometry(new Coil(GROUND + PAD + lift, -THICK), TURNS * 26, WIRE, 10);
       });
     }
     setGround(0);
@@ -195,7 +196,7 @@
       "Hex nut": () => { const f = [...FEET].sort((a, b) => (b.x * Math.cos(turn) - b.z * Math.sin(turn)) - (a.x * Math.cos(turn) - a.z * Math.sin(turn)))[0]; return new T.Vector3(f.x, 0.4 + legHeight(f), f.z); },
       "Compression spring": () => { const f = near(true); return new T.Vector3(f.x + Math.sin(turn) * 0.5, -1.2, f.z + Math.cos(turn) * 0.5); },
       "Rigid base pad": () => { const f = near(false); return new T.Vector3(f.x + Math.sin(turn) * 1.3, GROUND + 0.3, f.z + Math.cos(turn) * 1.3); },
-      "Sprung base pad": () => { const f = near(true); return new T.Vector3(f.x + Math.sin(turn) * 1.3, GROUND - TRAVEL + 0.3 + legHeight(f), f.z + Math.cos(turn) * 1.3); },
+      "Sprung base pad": () => { const f = near(true); return new T.Vector3(f.x + Math.sin(turn) * 1.3, GROUND + 0.3 + legHeight(f), f.z + Math.cos(turn) * 1.3); },
     };
 
     /* ---------- Draw. Only when something changes, so it never drains a battery ---------- */
@@ -266,7 +267,7 @@
     const moves = { left: () => ({ turn: at().turn - 0.5 }), right: () => ({ turn: at().turn + 0.5 }), up: () => ({ tilt: at().tilt + 0.35 }), down: () => ({ tilt: at().tilt - 0.35 }), closer: () => ({ zoom: at().zoom * 1.3 }), further: () => ({ zoom: at().zoom / 1.3 }), reset: () => { slider.value = 0; say(); return { ...START, turn: START.turn + Math.round((turn - START.turn) / (2 * Math.PI)) * 2 * Math.PI, level: 0 }; } };
     tools.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => go(moves[b.dataset.move]())));
     const slider = tools.querySelector("input");
-    const say = () => { const n = Number(slider.value); slider.setAttribute("aria-valuetext", n ? `One sprung foot ${Math.abs(n)}% ${n < 0 ? "raised, the other lowered" : "lowered, the other raised"}` : "Flat ground"); };
+    const say = () => { const n = Number(slider.value); slider.setAttribute("aria-valuetext", n ? `The ground under ${n < 0 ? "one sprung foot" : "the other sprung foot"} is raised ${Math.abs(n)}%` : "Flat ground. Every nut sits on the plate"); };
     slider.addEventListener("input", () => { if (goal) delete goal.level; setGround(slider.value / 100); say(); ask(); });
     say();
     dots.forEach((d) => d.addEventListener("click", () => { glow = 1; last = performance.now(); ask(); }));

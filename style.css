@@ -11,9 +11,10 @@
   --t-lead: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);    /* intros and card titles */
   --t-heading: clamp(1.5rem, 1.05rem + 2vw, 2.5rem);  /* headings inside a page */
   --t-title: clamp(2.25rem, 1.3rem + 4.2vw, 4.25rem); /* page and section titles, big numbers */
-  --t-name: min(calc((100vw - 2.5rem) / 7.93), 9.8rem); /* my name and Say hello */
-  --corner: 1.75rem;          /* cards and images. Use 0 for straight corners */
-  --corner-small: 1.1rem;  /* buttons and fields. Use 0 for straight corners */
+  --t-name: calc(100cqi / 7.94);                      /* my name and Say hello. It fills the column exactly */
+  --smooth: 1;
+  --corner: calc(1.75rem * var(--smooth));          /* cards and images. Use 0 for straight corners */
+  --corner-small: calc(1.1rem * var(--smooth));  /* buttons and fields. Use 0 for straight corners */
   --page: #ffffff;
   --panel: #f4f4f5;
   --ink: #17181a;
@@ -47,6 +48,15 @@
    2. BASE
    ========================================================== */
 *, *::before, *::after { box-sizing: border-box; }
+/* Squircles: the curve eases in and out instead of starting suddenly. Browsers that can't draw them keep normal rounded corners.
+   A squircle cuts off less at the same size, so --smooth makes each corner bigger to match */
+@supports (corner-shape: squircle) {
+  :root { --smooth: 1.84; }
+  *, *::before, *::after { corner-shape: squircle; }
+  /* Circles, pills and thin bars stay round */
+  .switch, .orb, .cloud, .cloud::before, .stars, .crater, .stops button, .dot, .bars i, .risks i, .top nav a::after, .plus::before, .plus::after,
+  .chip span, .label, .copy-mail, .pick, .picked button, .draft-tag { corner-shape: round; }
+}
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--t-body)/1.6 "Rubik", system-ui, sans-serif; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
@@ -77,6 +87,7 @@ a:hover { text-decoration-thickness: 0.16em; }
 /* Logos sit on a white tile so they look right by day and by night */
 .logo { position: relative; display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--corner-small); background: #fff; box-shadow: inset 0 0 0 1px var(--hair); color: #17181a; font-weight: 700; overflow: hidden; }
 .logo img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 14%; object-fit: contain; background: #fff; }
+.logo img[src$="oracle.png"] { padding: 7%; }
 
 /* ==========================================================
    3. HEADER AND SEARCH
@@ -121,7 +132,10 @@ a:hover { text-decoration-thickness: 0.16em; }
    ========================================================== */
 .hero { padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem); }
 .hello { display: block; margin-bottom: clamp(1rem, 2vw, 1.75rem); font-size: var(--t-title); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; color: var(--quiet); }
-.name { display: block; margin-left: -0.05em; font-size: var(--t-name); font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
+.hero .wrap, .contact .wrap { container-type: inline-size; }
+/* Letters have a sliver of space on their left. This takes it out, so N and A start on the edge */
+.name span:first-child { margin-left: -0.063em; }
+.name { display: block; font-size: var(--t-name); font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
 
 /* The tagline and the switch share one font size, so the switch is always as tall as the two lines */
 .day-night { display: flex; justify-content: flex-end; align-items: center; gap: 0.5em; margin-top: clamp(2.5rem, 5.5vw, 4.5rem); font-size: var(--t-heading); line-height: 1.22; }
@@ -159,13 +173,13 @@ a:hover { text-decoration-thickness: 0.16em; }
 .demo { contain: layout; display: flex; align-items: center; height: 4.75rem; margin-bottom: 0.9rem; }
 .spec-list strong { display: block; font-weight: 600; line-height: 1.35; }
 .spec-list .note { display: block; margin-top: 0.2rem; font-size: var(--t-small); line-height: 1.45; color: var(--quiet); }
-.screen { display: grid; place-items: center; width: var(--sw, 7rem); height: var(--sh, 4.4rem); border: 3px solid var(--ink); border-radius: 0.9rem; font-variant-numeric: tabular-nums; }
+.screen { display: grid; place-items: center; width: var(--sw, 7rem); height: var(--sh, 4.4rem); border: 3px solid var(--ink); border-radius: calc(0.9rem * var(--smooth)); font-variant-numeric: tabular-nums; }
 .screen b { font-size: var(--t-small); }
 .aa { font-size: var(--t-title); font-weight: 800; line-height: 1; letter-spacing: -0.05em; }
 .mode svg { width: 4.4rem; height: 4.4rem; stroke-width: 1.7; }
 .spec-list .tab-test { background: none; box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer; }
 .tab-test .demo { gap: 0.9rem; }
-.key { display: grid; place-items: end start; flex: none; width: 5.9rem; height: 3.6rem; padding: 0.45rem 0.8rem; border: 2px solid var(--ink); border-bottom-width: 7px; border-radius: 0.9rem; background: var(--page); font-weight: 600; line-height: 1; }
+.key { display: grid; place-items: end start; flex: none; width: 5.9rem; height: 3.6rem; padding: 0.45rem 0.8rem; border: 2px solid var(--ink); border-bottom-width: 7px; border-radius: calc(0.9rem * var(--smooth)); background: var(--page); font-weight: 600; line-height: 1; }
 .key.down { transform: translateY(5px); border-bottom-width: 2px; margin-bottom: 5px; }
 .stops { display: flex; gap: 0.55rem; }
 .stops button { width: 1.6rem; height: 1.6rem; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: none; cursor: inherit; }
@@ -179,7 +193,7 @@ a:hover { text-decoration-thickness: 0.16em; }
 .palette li:first-child { flex-grow: 2.6; }
 .palette li:nth-child(2) { flex-grow: 1.6; }
 .swatch { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 11rem; padding: 1.1rem 1.25rem; border: 0; text-align: left; line-height: 1.3; }
-.swatch:focus-visible { outline-color: currentColor; outline-offset: -8px; border-radius: 1.4rem; }
+.swatch:focus-visible { outline-color: currentColor; outline-offset: -8px; border-radius: calc(1.4rem * var(--smooth)); }
 .swatch-name, .hex { font-size: var(--t-lead); font-weight: 700; }
 .hex { font-weight: 700; letter-spacing: 0.01em; }
 .swatch:hover .hex { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -194,10 +208,10 @@ a:hover { text-decoration-thickness: 0.16em; }
 .statement { max-width: none; margin-top: clamp(1.25rem, 3vw, 2rem); font-size: var(--t-heading); line-height: 1.42; font-weight: 500; letter-spacing: -0.02em; }
 .statement .w { color: var(--dim); }
 .statement .w.lit { color: var(--ink); }
-.statement a { display: inline-flex; align-items: center; gap: 0.26em; height: 1.28em; padding: 0 0.42em 0 0.2em; border-radius: 0.42em; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); line-height: 1; vertical-align: -0.115em; text-decoration: none; white-space: nowrap; }
+.statement a { display: inline-flex; align-items: center; gap: 0.26em; height: 1.28em; padding: 0 0.42em 0 0.2em; border-radius: calc(0.42em * var(--smooth)); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); line-height: 1; vertical-align: -0.115em; text-decoration: none; white-space: nowrap; }
 .statement a:not(:has(img)) { padding-left: 0.42em; vertical-align: 0; }
 .statement a:hover { background: var(--ink); color: var(--page); }
-.statement a img { flex: none; width: 0.9em; height: 0.9em; padding: 0.06em; border-radius: 0.24em; background: #fff; object-fit: contain; }
+.statement a img { flex: none; width: 0.9em; height: 0.9em; padding: 0.06em; border-radius: calc(0.24em * var(--smooth)); background: #fff; object-fit: contain; }
 
 /* Case studies */
 .cases { display: grid; gap: 1.25rem; }
@@ -225,7 +239,7 @@ a:hover { text-decoration-thickness: 0.16em; }
 .uses { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; align-items: center; }
 .case .uses { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .uses li { display: flex; align-items: center; gap: 0.5rem; line-height: 1.3; }
-.uses .logo { width: 2.1rem; height: 2.1rem; border-radius: 0.65rem; font-size: var(--t-small); }
+.uses .logo { width: 2.1rem; height: 2.1rem; border-radius: calc(0.65rem * var(--smooth)); font-size: var(--t-small); }
 .case .button { align-self: flex-start; margin-top: auto; }
 .case .uses + .button { translate: 0 0; }
 .case .uses { margin-bottom: 1.5rem; }
@@ -328,7 +342,7 @@ h1 .wordmark.darpan { width: min(80%, 24rem); }
 .role h3 { font-size: var(--t-lead); }
 .role .place { display: block; line-height: 1.4; }
 .role .lane { grid-column: 1 / -1; position: relative; height: 2.1rem; border-radius: var(--corner-small); background: repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px calc(100% / var(--years, 12))); }
-.role .lane span { position: absolute; left: calc(var(--from) / var(--years, 12) * 100%); width: calc((var(--to) - var(--from)) / var(--years, 12) * 100%); min-width: 0.6rem; top: 0; bottom: 0; border-radius: 0.75rem; background: var(--line); }
+.role .lane span { position: absolute; left: calc(var(--from) / var(--years, 12) * 100%); width: calc((var(--to) - var(--from)) / var(--years, 12) * 100%); min-width: 0.6rem; top: 0; bottom: 0; border-radius: calc(0.75rem * var(--smooth)); background: var(--line); }
 .role[open] .lane span, .role summary:hover .lane span { background: var(--accent); }
 .role .when { grid-column: 1 / -1; font-weight: 500; }
 .role .plus { grid-column: 3; grid-row: 1; margin-right: 0.4rem; }
@@ -403,6 +417,7 @@ h1 .wordmark.darpan { width: min(80%, 24rem); }
 .social svg { width: 2rem; height: 2rem; }
 .last { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .last p { max-width: none; }
+.last .legal { order: 1; width: 100%; color: #a4abb5; font-size: var(--t-small); }
 .last a + a { margin-left: 1.5rem; }
 .last a { display: inline-flex; align-items: center; min-height: 1.75rem; }
 
@@ -473,7 +488,7 @@ th, td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line
 .picker-list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 0.5rem); border: 2px solid var(--line); border-radius: var(--corner-small); background: var(--page); box-shadow: var(--shadow); overflow: hidden; }
 .picker-list fieldset { max-height: min(21rem, 50svh); overflow-y: auto; border: 0; padding: 0 0.5rem 0.75rem; }
 .picker-list legend { padding: 0.9rem 0.6rem 0.4rem; line-height: 1.4; color: var(--quiet); }
-.tick { display: flex; align-items: center; gap: 0.75rem; min-height: 2.6rem; padding: 0.25rem 0.6rem; border-radius: 0.7rem; cursor: pointer; }
+.tick { display: flex; align-items: center; gap: 0.75rem; min-height: 2.6rem; padding: 0.25rem 0.6rem; border-radius: calc(0.7rem * var(--smooth)); cursor: pointer; }
 .tick:hover { background: var(--panel); }
 .tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .tick:has(input:checked) { font-weight: 600; }
@@ -562,7 +577,7 @@ th, td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line
 
 /* Photos that open full size. script.js adds this to every photo in a case study or project */
 .photo { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--corner); background: none; overflow: hidden; cursor: zoom-in; }
-.photo::after { content: ""; position: absolute; right: 0.85rem; bottom: 0.85rem; width: 2.5rem; height: 2.5rem; border-radius: 0.9rem; background: #17181a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/%3E%3C/svg%3E") center / 1.3rem no-repeat; }
+.photo::after { content: ""; position: absolute; right: 0.85rem; bottom: 0.85rem; width: 2.5rem; height: 2.5rem; border-radius: calc(0.9rem * var(--smooth)); background: #17181a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/%3E%3C/svg%3E") center / 1.3rem no-repeat; }
 .viewer { width: min(100% - 2rem, 78rem); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 1rem 1.25rem 1.25rem; border: 0; border-radius: var(--corner); background: var(--page); color: var(--ink); }
 .viewer[open] { display: flex; flex-direction: column; gap: 0.75rem; }
 .viewer::backdrop { background: rgb(0 0 0 / 0.8); }
@@ -587,7 +602,7 @@ th, td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--line
 .ticket .user-story { margin-top: 1.25rem; }
 .ticket ul { margin-top: 0.75rem; }
 .ticket li { position: relative; padding: 0.55rem 0 0.55rem 2.4rem; }
-.ticket li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 1.35rem; height: 1.35rem; border: 2px solid var(--ink); border-radius: 0.45rem; }
+.ticket li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 1.35rem; height: 1.35rem; border: 2px solid var(--ink); border-radius: calc(0.45rem * var(--smooth)); }
 .ticket li:has(a:hover, button:hover, :focus-visible)::before { background: var(--accent); }
 .text-button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; }
 
@@ -646,13 +661,14 @@ html:not(.drafts) :is(.todo, .todo-only) { display: none !important; }
   .story .numbers div { flex: 1; }
   .story .numbers dt { font-size: var(--t-small); line-height: 1.25; }
   .story .body { margin-top: 0.6rem; }
-  .views .photo::after { right: 0.3rem; bottom: 0.3rem; width: 1.6rem; height: 1.6rem; border-radius: 0.55rem; background-size: 0.9rem; }
+  .views .photo::after { right: 0.3rem; bottom: 0.3rem; width: 1.6rem; height: 1.6rem; border-radius: calc(0.55rem * var(--smooth)); background-size: 0.9rem; }
   /* Search fills the screen, so the keyboard cannot push the header around */
   .finder { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
   .finder ul { flex: 1; }
   .viewer { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
-  :root { --t-name: calc((100vw - 2.5rem) / 4.75); }
+  :root { --t-name: calc(100cqi / 4.53); }
   .name span { display: block; }
+  .name span:last-child { margin-left: -0.005em; }
   .sketch svg text { font-size: 21px; }
   /* Everything between the name and About me is one small card, so there is less to scroll past */
   .hero { padding-block: 2.25rem 0; }
@@ -663,7 +679,7 @@ html:not(.drafts) :is(.todo, .todo-only) { display: none !important; }
   .spec-list li { padding: 0; border-radius: 0; background: none; }
   .spec-list .tab-test, .spec-list .note { display: none; }
   .demo { height: 2.75rem; margin-bottom: 0.5rem; }
-  .screen { width: 1.75rem; height: 2.75rem; border-width: 2.5px; border-radius: 0.5rem; }
+  .screen { width: 1.75rem; height: 2.75rem; border-width: 2.5px; border-radius: calc(0.5rem * var(--smooth)); }
   .screen b { display: none; }
   .mode svg { width: 2.75rem; height: 2.75rem; }
   .spec-list strong { font-size: var(--t-small); line-height: 1.25; }

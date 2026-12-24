@@ -86,6 +86,9 @@ Dates used for sorting are only rough years for now.
 4. In VS Code open Source Control, type a message, press Commit, then Sync Changes.
 5. After a few minutes check https://whoisnaman.github.io and press Ctrl+F5 to skip the saved copy.
 
+## Corners
+The corners are squircles, like the icons on an iPhone. Chrome, Edge and Safari 27.3 or newer draw them. Older browsers show normal rounded corners. To go back to normal corners everywhere, delete the `@supports (corner-shape: squircle)` block in `style.css`.
+
 ## Type sizes
 There are six, at the top of `style.css`: small, body, lead, heading, title and name. Change a size there and it changes everywhere. When you add something new, use one of these instead of a new size.
 
