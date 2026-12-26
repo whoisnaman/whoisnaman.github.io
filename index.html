@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="light" data-base="">
+<html lang="en-GB" id="top" data-theme="light" data-base="">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,20 +17,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6.15">
   <script>
-    /* Sets light or dark before the page appears, so it never flashes */
+    /* Sets light or dark and the reading settings before the page appears, so nothing jumps */
     (function (root) {
-      var saved = null;
-      try { saved = localStorage.getItem("theme"); } catch (e) {}
-      root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, read = {};
+      try { read = JSON.parse(get("reading")) || {}; } catch (e) {}
+      root.dataset.theme = get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.dataset.motion = read.motion || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
+      root.dataset.contrast = read.contrast || (matchMedia("(prefers-contrast: more)").matches ? "high" : "normal");
+      if (read.size) root.dataset.size = read.size;
+      if (read.spacing) root.dataset.spacing = read.spacing;
       root.classList.add("js");
       /* "To add" notes show on your own computer and stay hidden online. Add ?live to the address to see what visitors see */
       if (/^(file:|.*localhost|.*127\.0\.0\.1)/.test(location.protocol + location.hostname) && !/[?&]live/.test(location.search)) root.classList.add("drafts");
     })(document.documentElement);
   </script>
-  <script src="search-list.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="search-list.js?v=6.15" defer></script>
+  <script src="script.js?v=6.15" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -43,181 +47,105 @@
     </a>
     <nav id="menu" aria-label="Main">
       <ul>
-        <li><a href="#about">About</a></li>
         <li><a href="case-studies/index.html" data-section="case-studies">Case studies</a></li>
         <li><a href="projects/index.html" data-section="projects">Projects</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#tech-stack">Tech stack</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="experience.html" data-section="how-i-got-here">Experience</a></li>
       </ul>
+      <!-- Only on phones and tablets -->
+      <div class="menu-extra">
+        <button type="button" data-set-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Light</button>
+        <button type="button" data-set-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Dark</button>
+        <button class="menu-settings" type="button" data-open-settings><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      </div>
     </nav>
     <div class="actions">
-      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch hidden><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></button>
-      <button class="icon menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+      <button class="set-button" type="button" data-open-settings><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch hidden><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="open">Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></span><span class="shut">Close <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
     </div>
   </div>
 </header>
 
-<main id="main" tabindex="-1">
-<!-- ==================== HERO ==================== -->
+<main id="main" tabindex="-1" class="flush">
+<!-- ==================== FIRST SCREEN ==================== -->
 <section class="hero" aria-label="Introduction">
-  <div class="wrap">
+  <div class="wrap"><div class="first">
     <h1><span class="hello">Hello, I’m</span> <span class="name"><span>Naman</span> <span>Aggarwal</span></span></h1>
-    <div class="day-night">
-      <p><span>Product owner by <b class="word-day">day</b></span> <span>Designer by <b class="word-night">night</b></span></p>
-      <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><span class="stars"></span><span class="cloud one"></span><span class="cloud two"></span><span class="orb"><span class="crater" style="width:26%;height:26%;left:16%;top:20%"></span><span class="crater" style="width:34%;height:34%;right:12%;bottom:14%"></span><span class="crater" style="width:16%;height:16%;left:28%;bottom:18%"></span></span></button>
-    </div>
+    <div class="under">
     <div class="reach">
-      <button class="button needs-js" type="button" data-copy="naman.m4444@gmail.com" aria-label="Copy my email address, naman.m4444@gmail.com"><span class="reach-text">naman.m4444@gmail.com</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></svg></button>
+      <button class="button needs-js" type="button" data-copy="naman.m4444@gmail.com" aria-label="Copy my email address, naman.m4444@gmail.com"><span class="reach-text">naman.m4444@<wbr>gmail.com</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></svg></button>
+      <noscript><a class="button" href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a></noscript>
       <a class="button line" href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg><span>LinkedIn</span></a>
       <span class="sr" role="status"></span>
     </div>
-    <div class="spec">
-      <h2>The spec for this website</h2>
-      <ul class="spec-list">
-        <li><div class="demo" aria-hidden="true"><span class="screen"><b>any</b></span></div><strong>Fits any screen</strong><span class="note" data-spec="screen">Phone, tablet or desktop.</span></li>
-        <li><div class="demo" aria-hidden="true"><span class="aa">Aa</span></div><strong>Built to WCAG 2.2 AA</strong><span class="note" data-spec="contrast">The accessibility standard. Text contrast is at least 4.5 to 1.</span></li>
-        <li><div class="demo" aria-hidden="true"><span class="mode"><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span></div><strong>Works day and night</strong><span class="note" data-spec="mode">Flip the switch to change it.</span></li>
-        <li class="tab-test"><div class="demo"><button class="key" type="button" aria-label="Tab key, start the test">Tab</button><span class="stops"><button type="button" tabindex="-1" aria-label="Stop 1 of 3"></button><button type="button" tabindex="-1" aria-label="Stop 2 of 3"></button><button type="button" tabindex="-1" aria-label="Stop 3 of 3"></button></span></div><strong>Works without a mouse</strong><span class="note" data-spec="tab" role="status">Click the key, then press Tab three times.</span></li>
-      </ul>
-      <div class="palette">
-        <h3>Colour Palette</h3>
-        <p class="quiet" id="palette-note" role="status">Press a colour to copy its code.</p>
-        <ul><li><button class="swatch" type="button" data-var="--page" style="background:var(--page)"><span class="swatch-name">Paper</span> <span class="hex">#FFFFFF</span></button></li><li><button class="swatch" type="button" data-var="--panel" style="background:var(--panel)"><span class="swatch-name">Mist</span> <span class="hex">#F4F4F5</span></button></li><li><button class="swatch" type="button" data-var="--quiet" style="background:var(--quiet)"><span class="swatch-name">Pencil</span> <span class="hex">#55585E</span></button></li><li><button class="swatch" type="button" data-var="--ink" style="background:var(--ink)"><span class="swatch-name">Ink</span> <span class="hex">#17181A</span></button></li><li><button class="swatch" type="button" data-var="--accent" style="background:var(--accent)"><span class="swatch-name">Sunlight</span> <span class="hex">#BC8000</span></button></li></ul>
-      </div>
+    <div class="tag"><div class="day-night">
+      <p><span>Product owner by <b class="word-day">day</b></span> <span>Designer by <b class="word-night">night</b></span></p>
+      <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><span class="stars"></span><span class="cloud one"></span><span class="cloud two"></span><span class="orb"><span class="crater" style="width:26%;height:26%;left:16%;top:20%"></span><span class="crater" style="width:34%;height:34%;right:12%;bottom:14%"></span><span class="crater" style="width:16%;height:16%;left:28%;bottom:18%"></span></span></button>
+    </div><p class="hand"><span class="day-only">go on, turn the lights off</span><span class="night-only">too dark? turn them back on</span><svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 30C22 34 40 26 46 6M38 12L46 5L51 14"/></svg></p></div>
     </div>
+  </div></div>
+</section>
+
+<!-- ==================== SPEC ==================== -->
+<section class="band alt strip" aria-labelledby="spec-title">
+  <div class="wrap">
+    <h2 id="spec-title">The spec for this website</h2>
+    <ul class="specs">
+      <li><div class="spec-pic" aria-hidden="true"><span class="my-screen">any</span></div><strong>Fits any screen</strong><p data-spec="screen">Phone, tablet or desktop.</p></li>
+      <li><div class="spec-pic" aria-hidden="true"><span class="double-a">AA</span></div><strong>Built to WCAG 2.2 AA<a class="star" href="accessibility.html#good-to-know" aria-label="What you should know about this">*</a></strong><p>The accessibility standard. No mouse needed.</p></li>
+      <li><div class="spec-pic"><div class="swatches"><button type="button" data-var="--page" style="background:var(--page)" aria-label="Copy #FFFFFF"></button><button type="button" data-var="--panel" style="background:var(--panel)" aria-label="Copy #F4F4F5"></button><button type="button" data-var="--quiet" style="background:var(--quiet)" aria-label="Copy #55585E"></button><button type="button" data-var="--ink" style="background:var(--ink)" aria-label="Copy #17181A"></button><button type="button" data-var="--accent" style="background:var(--accent)" aria-label="Copy #BC8000"></button></div></div><strong>Colour palette</strong><p id="palette-note" role="status">Press a colour to copy its code.</p></li>
+      <li><div class="spec-pic" aria-hidden="true"><span class="slide-pic"><b>A</b><i></i><b>A</b></span></div><strong>Easier to read</strong><p>Bigger text, more contrast or more space.</p><button class="button line needs-js" type="button" data-open-settings>Open reading settings</button></li>
+    </ul>
   </div>
 </section>
 
 <!-- ==================== ABOUT ==================== -->
-<section class="section wrap" id="about">
-  <h2>About me</h2>
-  <p class="statement">I’m a Product Owner with a mechanical engineering degree, an MBA and a 3D printer. I like finding out why something doesn’t work, writing down what it should do instead and then making it. By day that means data, systems and clear requirements at <a href="#role-iosh-po"><img src="images/logos/iosh-logo.png" alt="">IOSH</a> and before that, smartphones at <a href="#role-vivo"><img src="images/logos/vivo.svg" alt="">Vivo</a>. By night it means <a href="#tool-fusion-360"><img src="images/logos/fusion360.png" alt="">Fusion 360</a>. I hold a design registration for a <a href="projects/walking-stick.html"><img src="images/walking-stick.png" alt="">walking stick</a> and people have downloaded <a href="projects/designerd.html"><img src="images/logos/bambu.png" alt="">my 3D models</a> more than 8,100 times.</p>
+<section class="band" id="about">
+  <div class="wrap">
+  <div class="about"><div>
+    <h2 class="about-line">I find out what’s really wrong, then get the right thing built.</h2>
+    <p class="about-text">I’m a product owner who runs projects too. At <a href="experience.html#role-vivo"><img src="images/logos/vivo.svg" alt="" width="24" height="24">Vivo</a> I looked after the hardware for new phones, from the first trial to mass production. At <a href="experience.html#role-iosh-po"><img src="images/logos/iosh-logo.png" alt="" width="24" height="24">IOSH</a> I do the same for digital products. Having worked on both sides, I can explain a factory to a developer and a system to the person who has to use it.</p>
+    <p class="about-text">By night I design things of my own in <a href="experience.html#tool-fusion-360"><img src="images/logos/fusion360.png" alt="" width="24" height="24">Fusion 360</a>. A <a href="projects/walking-stick.html"><img src="images/walking-stick.png" alt="" width="24" height="24">walking stick</a> I made for my grandfather is now a registered design and people have downloaded <a href="projects/designerd.html"><img src="images/logos/bambu.png" alt="" width="24" height="24">my 3D models</a> more than 8,100 times.</p>
+  </div>
+  <img class="portrait" src="images/naman-portrait.jpg" alt="Naman Aggarwal" width="1008" height="1392"></div>
+  </div>
 </section>
 
 <!-- ==================== CASE STUDIES ==================== -->
-<section class="section wrap" id="case-studies">
+<section class="band alt" id="case-studies">
+  <div class="wrap">
   <div class="section-top"><h2>Case studies</h2><p>Problems I’ve worked on, what I did about them and what changed.</p></div>
-  <div class="cases">
+  <div class="scores">
+    <!-- CASE STUDY CARD: The stock didn’t add up -->
+    <article class="score wide"><div class="score-in">
+      <div><p class="num"><span class="sr">US$300</span><span aria-hidden="true"><small>US$</small><span class="count-up">300</span></span></p><p class="num-label">saved a day, by our estimate</p></div>
+      <div><h3>The stock didn’t add up</h3><p class="from">Vivo, Associate Product Manager</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" style="--w:18.6rem"><path class="n" d="M0 0V40M34.5 0V40M69 0V40M103.4 0V40M137.9 0V40M172.4 0V40M206.9 0V40M241.4 0V40M275.9 0V40M310.3 0V40M344.8 0V40M379.3 0V40M413.8 0V40M448.3 0V40M482.8 0V40M517.2 0V40M551.7 0V40M586.2 0V40M620.7 0V40M655.2 0V40M689.7 0V40M724.1 0V40M758.6 0V40M793.1 0V40M827.6 0V40M862.1 0V40M896.6 0V40M931 0V40M965.5 0V40M1000 0V40"/></svg><p class="ruler-text">30% extra gel used before</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" style="--w:3.1rem"><path class="g" d="M0 0V40M250 0V40M500 0V40M750 0V40M1000 0V40"/></svg><p class="ruler-text">5% after</p><a class="button" href="case-studies/material-savings.html">Read the case study<span class="sr">: The stock didn’t add up</span></a></div>
+    </div></article>
     <!-- CASE STUDY CARD: The same details were being typed in twice -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="API integration|Dynamics 365|Data analysis|Cost saving|Requirements">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>lower operating costs</dt><dd><span class="sr">15%</span><span class="count-up" aria-hidden="true">15%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="34" width="66" height="52" rx="12"/><rect x="130" y="34" width="66" height="52" rx="12"/><path class="a" d="M70 60h60"/><path d="M18 52h38M18 66h24M144 52h38M144 66h24" class="t"/></svg></div>
-      <h3>The same details were being typed in twice</h3>
-      <p class="aim">I connected training provider onboarding to Dynamics 365, so staff no longer repeat the same admin.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>API integration</span></li><li><span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span><span>Dynamics 365</span></li><li><span>Data analysis</span></li><li><span>Cost saving</span></li><li><span>Requirements</span></li></ul>
-      <a class="button" href="case-studies/provider-onboarding.html">Read the case study<span class="sr">: The same details were being typed in twice</span></a>
-    </article>
+    <article class="score"><div class="score-in">
+      <p class="num"><span class="sr">15%</span><span aria-hidden="true"><span class="count-up">15</span><small>%</small></span></p><p class="num-label">lower operating costs</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="n" d="M0 0V40M10 18V40M20 18V40M30 18V40M40 18V40M50 18V40M60 18V40M70 18V40M80 18V40M90 18V40M100 0V40M110 18V40M120 18V40M130 18V40M140 18V40M150 18V40M160 18V40M170 18V40M180 18V40M190 18V40M200 0V40M210 18V40M220 18V40M230 18V40M240 18V40M250 18V40M260 18V40M270 18V40M280 18V40M290 18V40M300 0V40M310 18V40M320 18V40M330 18V40M340 18V40M350 18V40M360 18V40M370 18V40M380 18V40M390 18V40M400 0V40M410 18V40M420 18V40M430 18V40M440 18V40M450 18V40M460 18V40M470 18V40M480 18V40M490 18V40M500 0V40M510 18V40M520 18V40M530 18V40M540 18V40M550 18V40M560 18V40M570 18V40M580 18V40M590 18V40M600 0V40M610 18V40M620 18V40M630 18V40M640 18V40M650 18V40M660 18V40M670 18V40M680 18V40M690 18V40M700 0V40M710 18V40M720 18V40M730 18V40M740 18V40M750 18V40M760 18V40M770 18V40M780 18V40M790 18V40M800 0V40M810 18V40M820 18V40M830 18V40M840 18V40M850 18V40"/><path class="g" d="M860 18V40M870 18V40M880 18V40M890 18V40M900 0V40M910 18V40M920 18V40M930 18V40M940 18V40M950 18V40M960 18V40M970 18V40M980 18V40M990 18V40M1000 0V40"/></svg><p class="ruler-text">£15 saved out of every £100</p><h3>The same details were being typed in twice</h3><p class="from">IOSH, Assistant Product Manager</p><a class="button" href="case-studies/provider-onboarding.html">Read the case study<span class="sr">: The same details were being typed in twice</span></a>
+    </div></article>
     <!-- CASE STUDY CARD: Learners were leaving between two modules -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="Power BI|Data analysis|User journeys">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>better learner retention</dt><dd><span class="sr">14%</span><span class="count-up" aria-hidden="true">14%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="26" y="12" width="52" height="96" rx="12"/><rect x="122" y="12" width="52" height="96" rx="12"/><path class="t" d="M4 28h192M4 44h192M4 76h192M4 92h192"/><path class="a" d="M78 60h44"/><path class="t" d="M4 60h74M122 60h74"/></svg></div>
-      <h3>Learners were leaving between two modules</h3>
-      <p class="aim">I used Power BI to find the point where people dropped out of an IOSH qualification.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">PB<img src="images/logos/powerbi.png" alt=""></span><span>Power BI</span></li><li><span>Data analysis</span></li><li><span>User journeys</span></li></ul>
-      <a class="button" href="case-studies/learner-retention.html">Read the case study<span class="sr">: Learners were leaving between two modules</span></a>
-    </article>
+    <article class="score"><div class="score-in">
+      <p class="num"><span class="sr">14%</span><span aria-hidden="true"><span class="count-up">14</span><small>%</small></span></p><p class="num-label">better learner retention</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="n" d="M0 0V40M8.8 18V40M17.5 18V40M26.3 18V40M35.1 18V40M43.9 18V40M52.6 18V40M61.4 18V40M70.2 18V40M78.9 18V40M87.7 0V40M96.5 18V40M105.3 18V40M114 18V40M122.8 18V40M131.6 18V40M140.4 18V40M149.1 18V40M157.9 18V40M166.7 18V40M175.4 0V40M184.2 18V40M193 18V40M201.8 18V40M210.5 18V40M219.3 18V40M228.1 18V40M236.8 18V40M245.6 18V40M254.4 18V40M263.2 0V40M271.9 18V40M280.7 18V40M289.5 18V40M298.2 18V40M307 18V40M315.8 18V40M324.6 18V40M333.3 18V40M342.1 18V40M350.9 0V40M359.6 18V40M368.4 18V40M377.2 18V40M386 18V40M394.7 18V40M403.5 18V40M412.3 18V40M421.1 18V40M429.8 18V40M438.6 0V40M447.4 18V40M456.1 18V40M464.9 18V40M473.7 18V40M482.5 18V40M491.2 18V40M500 18V40M508.8 18V40M517.5 18V40M526.3 0V40M535.1 18V40M543.9 18V40M552.6 18V40M561.4 18V40M570.2 18V40M578.9 18V40M587.7 18V40M596.5 18V40M605.3 18V40M614 0V40M622.8 18V40M631.6 18V40M640.4 18V40M649.1 18V40M657.9 18V40M666.7 18V40M675.4 18V40M684.2 18V40M693 18V40M701.8 0V40M710.5 18V40M719.3 18V40M728.1 18V40M736.8 18V40M745.6 18V40M754.4 18V40M763.2 18V40M771.9 18V40M780.7 18V40M789.5 0V40M798.2 18V40M807 18V40M815.8 18V40M824.6 18V40M833.3 18V40M842.1 18V40M850.9 18V40M859.6 18V40M868.4 18V40M877.2 0V40"/><path class="g" d="M886 18V40M894.7 18V40M903.5 18V40M912.3 18V40M921.1 18V40M929.8 18V40M938.6 18V40M947.4 18V40M956.1 18V40M964.9 0V40M973.7 18V40M982.5 18V40M991.2 18V40M1000 18V40"/></svg><p class="ruler-text">For every 100 learners who stayed before, 114 stay now</p><h3>Learners were leaving between two modules</h3><p class="from">IOSH, Assistant Product Manager</p><a class="button" href="case-studies/learner-retention.html">Read the case study<span class="sr">: Learners were leaving between two modules</span></a>
+    </div></article>
     <!-- CASE STUDY CARD: Finished work was waiting for unfinished work -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="Agile|Requirements|Release planning|Azure DevOps">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>fewer go-live delays</dt><dd><span class="sr">85%</span><span class="count-up" aria-hidden="true">85%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="t" d="M4 104h192"/><rect x="8" y="78" width="22" height="22" rx="6"/><rect x="41" y="64" width="22" height="22" rx="6"/><rect x="74" y="50" width="22" height="22" rx="6"/><rect x="107" y="36" width="22" height="22" rx="6"/><rect x="140" y="22" width="22" height="22" rx="6"/><rect class="f" x="173" y="8" width="22" height="22" rx="6"/></svg></div>
-      <h3>Finished work was waiting for unfinished work</h3>
-      <p class="aim">I moved delivery from one big batch to releasing each item when it was ready.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>Agile</span></li><li><span>Requirements</span></li><li><span>Release planning</span></li><li><span class="logo" aria-hidden="true">AD<img src="images/logos/azure.png" alt=""></span><span>Azure DevOps</span></li></ul>
-      <a class="button" href="case-studies/faster-releases.html">Read the case study<span class="sr">: Finished work was waiting for unfinished work</span></a>
-    </article>
+    <article class="score"><div class="score-in">
+      <p class="num"><span class="sr">85%</span><span aria-hidden="true"><span class="count-up">85</span><small>%</small></span></p><p class="num-label">fewer go-live delays</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 0V40M10 18V40M20 18V40M30 18V40M40 18V40M50 18V40M60 18V40M70 18V40M80 18V40M90 18V40M100 0V40M110 18V40M120 18V40M130 18V40M140 18V40M150 18V40"/><path class="o" d="M160 18V40M170 18V40M180 18V40M190 18V40M200 0V40M210 18V40M220 18V40M230 18V40M240 18V40M250 18V40M260 18V40M270 18V40M280 18V40M290 18V40M300 0V40M310 18V40M320 18V40M330 18V40M340 18V40M350 18V40M360 18V40M370 18V40M380 18V40M390 18V40M400 0V40M410 18V40M420 18V40M430 18V40M440 18V40M450 18V40M460 18V40M470 18V40M480 18V40M490 18V40M500 0V40M510 18V40M520 18V40M530 18V40M540 18V40M550 18V40M560 18V40M570 18V40M580 18V40M590 18V40M600 0V40M610 18V40M620 18V40M630 18V40M640 18V40M650 18V40M660 18V40M670 18V40M680 18V40M690 18V40M700 0V40M710 18V40M720 18V40M730 18V40M740 18V40M750 18V40M760 18V40M770 18V40M780 18V40M790 18V40M800 0V40M810 18V40M820 18V40M830 18V40M840 18V40M850 18V40M860 18V40M870 18V40M880 18V40M890 18V40M900 0V40M910 18V40M920 18V40M930 18V40M940 18V40M950 18V40M960 18V40M970 18V40M980 18V40M990 18V40M1000 0V40"/></svg><p class="ruler-text">Out of every 100 delays, only 15 are left</p><h3>Finished work was waiting for unfinished work</h3><p class="from">IOSH, Assistant Product Manager</p><a class="button" href="case-studies/faster-releases.html">Read the case study<span class="sr">: Finished work was waiting for unfinished work</span></a>
+    </div></article>
     <!-- CASE STUDY CARD: The fault that three trials missed -->
-    <article class="case entry" data-group="Vivo" data-end="2022" data-skills="Problem solving|Supplier management|Quality control|Team leadership|Manufacturing">
-      <p class="who"><span class="logo" aria-hidden="true">V<img src="images/logos/vivo.svg" alt=""></span><span><strong>Vivo Mobile India</strong> <span class="quiet">Associate Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>or so until the line was running again</dt><dd><span class="sr">1 hour</span><span class="count-up" aria-hidden="true">1 hour</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><circle class="d" cx="12.0" cy="14" r="2.6"/><circle class="d" cx="12.0" cy="27" r="2.6"/><circle class="d" cx="12.0" cy="40" r="2.6"/><circle class="d" cx="12.0" cy="53" r="2.6"/><circle class="d" cx="12.0" cy="66" r="2.6"/><circle class="d" cx="12.0" cy="79" r="2.6"/><circle class="d" cx="12.0" cy="92" r="2.6"/><circle class="d" cx="12.0" cy="105" r="2.6"/><circle class="d" cx="22.3" cy="14" r="2.6"/><circle class="d" cx="22.3" cy="27" r="2.6"/><circle class="d" cx="22.3" cy="40" r="2.6"/><circle class="d" cx="22.3" cy="53" r="2.6"/><circle class="d" cx="22.3" cy="66" r="2.6"/><circle class="d" cx="22.3" cy="79" r="2.6"/><circle class="d" cx="22.3" cy="92" r="2.6"/><circle class="d" cx="22.3" cy="105" r="2.6"/><circle class="d" cx="32.6" cy="14" r="2.6"/><circle class="d" cx="32.6" cy="27" r="2.6"/><circle class="d" cx="32.6" cy="40" r="2.6"/><circle class="d" cx="32.6" cy="53" r="2.6"/><circle class="d" cx="32.6" cy="66" r="2.6"/><circle class="d" cx="32.6" cy="79" r="2.6"/><circle class="d" cx="32.6" cy="92" r="2.6"/><circle class="d" cx="32.6" cy="105" r="2.6"/><circle class="d" cx="42.9" cy="14" r="2.6"/><circle class="d" cx="42.9" cy="27" r="2.6"/><circle class="d" cx="42.9" cy="40" r="2.6"/><circle class="d" cx="42.9" cy="53" r="2.6"/><circle class="d" cx="42.9" cy="66" r="2.6"/><circle class="d" cx="42.9" cy="79" r="2.6"/><circle class="f" cx="42.9" cy="92" r="4.6"/><circle class="d" cx="42.9" cy="105" r="2.6"/><circle class="d" cx="53.2" cy="14" r="2.6"/><circle class="d" cx="53.2" cy="27" r="2.6"/><circle class="d" cx="53.2" cy="40" r="2.6"/><circle class="d" cx="53.2" cy="53" r="2.6"/><circle class="d" cx="53.2" cy="66" r="2.6"/><circle class="d" cx="53.2" cy="79" r="2.6"/><circle class="d" cx="53.2" cy="92" r="2.6"/><circle class="d" cx="53.2" cy="105" r="2.6"/><circle class="d" cx="63.5" cy="14" r="2.6"/><circle class="d" cx="63.5" cy="27" r="2.6"/><circle class="d" cx="63.5" cy="40" r="2.6"/><circle class="d" cx="63.5" cy="53" r="2.6"/><circle class="d" cx="63.5" cy="66" r="2.6"/><circle class="d" cx="63.5" cy="79" r="2.6"/><circle class="d" cx="63.5" cy="92" r="2.6"/><circle class="d" cx="63.5" cy="105" r="2.6"/><circle class="d" cx="73.8" cy="14" r="2.6"/><circle class="d" cx="73.8" cy="27" r="2.6"/><circle class="f" cx="73.8" cy="40" r="4.6"/><circle class="d" cx="73.8" cy="53" r="2.6"/><circle class="d" cx="73.8" cy="66" r="2.6"/><circle class="d" cx="73.8" cy="79" r="2.6"/><circle class="d" cx="73.8" cy="92" r="2.6"/><circle class="d" cx="73.8" cy="105" r="2.6"/><circle class="d" cx="84.1" cy="14" r="2.6"/><circle class="d" cx="84.1" cy="27" r="2.6"/><circle class="d" cx="84.1" cy="40" r="2.6"/><circle class="d" cx="84.1" cy="53" r="2.6"/><circle class="d" cx="84.1" cy="66" r="2.6"/><circle class="d" cx="84.1" cy="79" r="2.6"/><circle class="d" cx="84.1" cy="92" r="2.6"/><circle class="d" cx="84.1" cy="105" r="2.6"/><circle class="d" cx="94.4" cy="14" r="2.6"/><circle class="d" cx="94.4" cy="27" r="2.6"/><circle class="d" cx="94.4" cy="40" r="2.6"/><circle class="d" cx="94.4" cy="53" r="2.6"/><circle class="d" cx="94.4" cy="66" r="2.6"/><circle class="d" cx="94.4" cy="79" r="2.6"/><circle class="d" cx="94.4" cy="92" r="2.6"/><circle class="d" cx="94.4" cy="105" r="2.6"/><circle class="d" cx="104.7" cy="14" r="2.6"/><circle class="d" cx="104.7" cy="27" r="2.6"/><circle class="d" cx="104.7" cy="40" r="2.6"/><circle class="d" cx="104.7" cy="53" r="2.6"/><circle class="d" cx="104.7" cy="66" r="2.6"/><circle class="d" cx="104.7" cy="79" r="2.6"/><circle class="d" cx="104.7" cy="92" r="2.6"/><circle class="d" cx="104.7" cy="105" r="2.6"/><circle class="d" cx="115.0" cy="14" r="2.6"/><circle class="d" cx="115.0" cy="27" r="2.6"/><circle class="d" cx="115.0" cy="40" r="2.6"/><circle class="d" cx="115.0" cy="53" r="2.6"/><circle class="d" cx="115.0" cy="66" r="2.6"/><circle class="d" cx="115.0" cy="79" r="2.6"/><circle class="d" cx="115.0" cy="92" r="2.6"/><circle class="d" cx="115.0" cy="105" r="2.6"/><circle class="d" cx="125.3" cy="14" r="2.6"/><circle class="d" cx="125.3" cy="27" r="2.6"/><circle class="d" cx="125.3" cy="40" r="2.6"/><circle class="d" cx="125.3" cy="53" r="2.6"/><circle class="d" cx="125.3" cy="66" r="2.6"/><circle class="d" cx="125.3" cy="79" r="2.6"/><circle class="d" cx="125.3" cy="92" r="2.6"/><circle class="d" cx="125.3" cy="105" r="2.6"/><circle class="d" cx="135.6" cy="14" r="2.6"/><circle class="d" cx="135.6" cy="27" r="2.6"/><circle class="d" cx="135.6" cy="40" r="2.6"/><circle class="d" cx="135.6" cy="53" r="2.6"/><circle class="d" cx="135.6" cy="66" r="2.6"/><circle class="d" cx="135.6" cy="79" r="2.6"/><circle class="d" cx="135.6" cy="92" r="2.6"/><circle class="d" cx="135.6" cy="105" r="2.6"/><circle class="d" cx="145.9" cy="14" r="2.6"/><circle class="d" cx="145.9" cy="27" r="2.6"/><circle class="d" cx="145.9" cy="40" r="2.6"/><circle class="d" cx="145.9" cy="53" r="2.6"/><circle class="d" cx="145.9" cy="66" r="2.6"/><circle class="f" cx="145.9" cy="79" r="4.6"/><circle class="d" cx="145.9" cy="92" r="2.6"/><circle class="d" cx="145.9" cy="105" r="2.6"/><circle class="d" cx="156.2" cy="14" r="2.6"/><circle class="d" cx="156.2" cy="27" r="2.6"/><circle class="d" cx="156.2" cy="40" r="2.6"/><circle class="d" cx="156.2" cy="53" r="2.6"/><circle class="d" cx="156.2" cy="66" r="2.6"/><circle class="d" cx="156.2" cy="79" r="2.6"/><circle class="d" cx="156.2" cy="92" r="2.6"/><circle class="d" cx="156.2" cy="105" r="2.6"/><circle class="d" cx="166.5" cy="14" r="2.6"/><circle class="d" cx="166.5" cy="27" r="2.6"/><circle class="d" cx="166.5" cy="40" r="2.6"/><circle class="d" cx="166.5" cy="53" r="2.6"/><circle class="d" cx="166.5" cy="66" r="2.6"/><circle class="d" cx="166.5" cy="79" r="2.6"/><circle class="d" cx="166.5" cy="92" r="2.6"/><circle class="d" cx="166.5" cy="105" r="2.6"/><circle class="d" cx="176.8" cy="14" r="2.6"/><circle class="d" cx="176.8" cy="27" r="2.6"/><circle class="d" cx="176.8" cy="40" r="2.6"/><circle class="d" cx="176.8" cy="53" r="2.6"/><circle class="d" cx="176.8" cy="66" r="2.6"/><circle class="d" cx="176.8" cy="79" r="2.6"/><circle class="d" cx="176.8" cy="92" r="2.6"/><circle class="d" cx="176.8" cy="105" r="2.6"/><circle class="d" cx="187.1" cy="14" r="2.6"/><circle class="d" cx="187.1" cy="27" r="2.6"/><circle class="d" cx="187.1" cy="40" r="2.6"/><circle class="d" cx="187.1" cy="53" r="2.6"/><circle class="d" cx="187.1" cy="66" r="2.6"/><circle class="d" cx="187.1" cy="79" r="2.6"/><circle class="d" cx="187.1" cy="92" r="2.6"/><circle class="d" cx="187.1" cy="105" r="2.6"/></svg></div>
-      <h3>The fault that three trials missed</h3>
-      <p class="aim">Yellow marks started appearing on phone covers in mass production. I found where they came from and helped make sure they didn’t come back.</p>
-      <p class="effort-line"><strong>Effort</strong> Team of six, working with production and suppliers</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>Problem solving</span></li><li><span>Supplier management</span></li><li><span>Quality control</span></li><li><span>Team leadership</span></li><li><span>Manufacturing</span></li></ul>
-      <a class="button" href="case-studies/phone-trial-builds.html">Read the case study<span class="sr">: The fault that three trials missed</span></a>
-    </article>
+    <article class="score"><div class="score-in">
+      <p class="num"><span class="sr">1 hour</span><span aria-hidden="true"><span class="count-up">1</span><small>hour</small></span></p><p class="num-label">or so until the line was running again</p><svg class="ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 0V40M16.7 18V40M33.3 18V40M50 18V40M66.7 18V40M83.3 0V40M100 18V40M116.7 18V40M133.3 18V40M150 18V40M166.7 0V40M183.3 18V40M200 18V40M216.7 18V40M233.3 18V40M250 0V40M266.7 18V40M283.3 18V40M300 18V40M316.7 18V40M333.3 0V40M350 18V40M366.7 18V40M383.3 18V40M400 18V40M416.7 0V40M433.3 18V40M450 18V40M466.7 18V40M483.3 18V40M500 0V40M516.7 18V40M533.3 18V40M550 18V40M566.7 18V40M583.3 0V40M600 18V40M616.7 18V40M633.3 18V40M650 18V40M666.7 0V40M683.3 18V40M700 18V40M716.7 18V40M733.3 18V40M750 0V40M766.7 18V40M783.3 18V40M800 18V40M816.7 18V40M833.3 0V40M850 18V40M866.7 18V40M883.3 18V40M900 18V40M916.7 0V40M933.3 18V40M950 18V40M966.7 18V40M983.3 18V40M1000 0V40"/></svg><p class="ruler-text">From stopping the line to starting it</p><h3>The fault that three trials missed</h3><p class="from">Vivo, Associate Product Manager</p><a class="button" href="case-studies/phone-trial-builds.html">Read the case study<span class="sr">: The fault that three trials missed</span></a>
+    </div></article>
   </div>
-  <a class="button line after" href="case-studies/index.html">See all case studies</a>
-  <template id="preview-provider-onboarding">    <!-- CASE STUDY CARD: The same details were being typed in twice -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="API integration|Dynamics 365|Data analysis|Cost saving|Requirements">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>lower operating costs</dt><dd><span class="sr">15%</span><span class="count-up" aria-hidden="true">15%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="34" width="66" height="52" rx="12"/><rect x="130" y="34" width="66" height="52" rx="12"/><path class="a" d="M70 60h60"/><path d="M18 52h38M18 66h24M144 52h38M144 66h24" class="t"/></svg></div>
-      <h2>The same details were being typed in twice</h2>
-      <p class="aim">I connected training provider onboarding to Dynamics 365, so staff no longer repeat the same admin.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>API integration</span></li><li><span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span><span>Dynamics 365</span></li><li><span>Data analysis</span></li><li><span>Cost saving</span></li><li><span>Requirements</span></li></ul>
-      <a class="button" href="case-studies/provider-onboarding.html">Read the case study<span class="sr">: The same details were being typed in twice</span></a>
-    </article></template>
-  <template id="preview-learner-retention">    <!-- CASE STUDY CARD: Learners were leaving between two modules -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="Power BI|Data analysis|User journeys">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>better learner retention</dt><dd><span class="sr">14%</span><span class="count-up" aria-hidden="true">14%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="26" y="12" width="52" height="96" rx="12"/><rect x="122" y="12" width="52" height="96" rx="12"/><path class="t" d="M4 28h192M4 44h192M4 76h192M4 92h192"/><path class="a" d="M78 60h44"/><path class="t" d="M4 60h74M122 60h74"/></svg></div>
-      <h2>Learners were leaving between two modules</h2>
-      <p class="aim">I used Power BI to find the point where people dropped out of an IOSH qualification.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">PB<img src="images/logos/powerbi.png" alt=""></span><span>Power BI</span></li><li><span>Data analysis</span></li><li><span>User journeys</span></li></ul>
-      <a class="button" href="case-studies/learner-retention.html">Read the case study<span class="sr">: Learners were leaving between two modules</span></a>
-    </article></template>
-  <template id="preview-faster-releases">    <!-- CASE STUDY CARD: Finished work was waiting for unfinished work -->
-    <article class="case entry" data-group="IOSH" data-end="2026" data-skills="Agile|Requirements|Release planning|Azure DevOps">
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Assistant Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>fewer go-live delays</dt><dd><span class="sr">85%</span><span class="count-up" aria-hidden="true">85%</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="t" d="M4 104h192"/><rect x="8" y="78" width="22" height="22" rx="6"/><rect x="41" y="64" width="22" height="22" rx="6"/><rect x="74" y="50" width="22" height="22" rx="6"/><rect x="107" y="36" width="22" height="22" rx="6"/><rect x="140" y="22" width="22" height="22" rx="6"/><rect class="f" x="173" y="8" width="22" height="22" rx="6"/></svg></div>
-      <h2>Finished work was waiting for unfinished work</h2>
-      <p class="aim">I moved delivery from one big batch to releasing each item when it was ready.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>Agile</span></li><li><span>Requirements</span></li><li><span>Release planning</span></li><li><span class="logo" aria-hidden="true">AD<img src="images/logos/azure.png" alt=""></span><span>Azure DevOps</span></li></ul>
-      <a class="button" href="case-studies/faster-releases.html">Read the case study<span class="sr">: Finished work was waiting for unfinished work</span></a>
-    </article></template>
-  <template id="preview-phone-trial-builds">    <!-- CASE STUDY CARD: The fault that three trials missed -->
-    <article class="case entry" data-group="Vivo" data-end="2022" data-skills="Problem solving|Supplier management|Quality control|Team leadership|Manufacturing">
-      <p class="who"><span class="logo" aria-hidden="true">V<img src="images/logos/vivo.svg" alt=""></span><span><strong>Vivo Mobile India</strong> <span class="quiet">Associate Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>or so until the line was running again</dt><dd><span class="sr">1 hour</span><span class="count-up" aria-hidden="true">1 hour</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><circle class="d" cx="12.0" cy="14" r="2.6"/><circle class="d" cx="12.0" cy="27" r="2.6"/><circle class="d" cx="12.0" cy="40" r="2.6"/><circle class="d" cx="12.0" cy="53" r="2.6"/><circle class="d" cx="12.0" cy="66" r="2.6"/><circle class="d" cx="12.0" cy="79" r="2.6"/><circle class="d" cx="12.0" cy="92" r="2.6"/><circle class="d" cx="12.0" cy="105" r="2.6"/><circle class="d" cx="22.3" cy="14" r="2.6"/><circle class="d" cx="22.3" cy="27" r="2.6"/><circle class="d" cx="22.3" cy="40" r="2.6"/><circle class="d" cx="22.3" cy="53" r="2.6"/><circle class="d" cx="22.3" cy="66" r="2.6"/><circle class="d" cx="22.3" cy="79" r="2.6"/><circle class="d" cx="22.3" cy="92" r="2.6"/><circle class="d" cx="22.3" cy="105" r="2.6"/><circle class="d" cx="32.6" cy="14" r="2.6"/><circle class="d" cx="32.6" cy="27" r="2.6"/><circle class="d" cx="32.6" cy="40" r="2.6"/><circle class="d" cx="32.6" cy="53" r="2.6"/><circle class="d" cx="32.6" cy="66" r="2.6"/><circle class="d" cx="32.6" cy="79" r="2.6"/><circle class="d" cx="32.6" cy="92" r="2.6"/><circle class="d" cx="32.6" cy="105" r="2.6"/><circle class="d" cx="42.9" cy="14" r="2.6"/><circle class="d" cx="42.9" cy="27" r="2.6"/><circle class="d" cx="42.9" cy="40" r="2.6"/><circle class="d" cx="42.9" cy="53" r="2.6"/><circle class="d" cx="42.9" cy="66" r="2.6"/><circle class="d" cx="42.9" cy="79" r="2.6"/><circle class="f" cx="42.9" cy="92" r="4.6"/><circle class="d" cx="42.9" cy="105" r="2.6"/><circle class="d" cx="53.2" cy="14" r="2.6"/><circle class="d" cx="53.2" cy="27" r="2.6"/><circle class="d" cx="53.2" cy="40" r="2.6"/><circle class="d" cx="53.2" cy="53" r="2.6"/><circle class="d" cx="53.2" cy="66" r="2.6"/><circle class="d" cx="53.2" cy="79" r="2.6"/><circle class="d" cx="53.2" cy="92" r="2.6"/><circle class="d" cx="53.2" cy="105" r="2.6"/><circle class="d" cx="63.5" cy="14" r="2.6"/><circle class="d" cx="63.5" cy="27" r="2.6"/><circle class="d" cx="63.5" cy="40" r="2.6"/><circle class="d" cx="63.5" cy="53" r="2.6"/><circle class="d" cx="63.5" cy="66" r="2.6"/><circle class="d" cx="63.5" cy="79" r="2.6"/><circle class="d" cx="63.5" cy="92" r="2.6"/><circle class="d" cx="63.5" cy="105" r="2.6"/><circle class="d" cx="73.8" cy="14" r="2.6"/><circle class="d" cx="73.8" cy="27" r="2.6"/><circle class="f" cx="73.8" cy="40" r="4.6"/><circle class="d" cx="73.8" cy="53" r="2.6"/><circle class="d" cx="73.8" cy="66" r="2.6"/><circle class="d" cx="73.8" cy="79" r="2.6"/><circle class="d" cx="73.8" cy="92" r="2.6"/><circle class="d" cx="73.8" cy="105" r="2.6"/><circle class="d" cx="84.1" cy="14" r="2.6"/><circle class="d" cx="84.1" cy="27" r="2.6"/><circle class="d" cx="84.1" cy="40" r="2.6"/><circle class="d" cx="84.1" cy="53" r="2.6"/><circle class="d" cx="84.1" cy="66" r="2.6"/><circle class="d" cx="84.1" cy="79" r="2.6"/><circle class="d" cx="84.1" cy="92" r="2.6"/><circle class="d" cx="84.1" cy="105" r="2.6"/><circle class="d" cx="94.4" cy="14" r="2.6"/><circle class="d" cx="94.4" cy="27" r="2.6"/><circle class="d" cx="94.4" cy="40" r="2.6"/><circle class="d" cx="94.4" cy="53" r="2.6"/><circle class="d" cx="94.4" cy="66" r="2.6"/><circle class="d" cx="94.4" cy="79" r="2.6"/><circle class="d" cx="94.4" cy="92" r="2.6"/><circle class="d" cx="94.4" cy="105" r="2.6"/><circle class="d" cx="104.7" cy="14" r="2.6"/><circle class="d" cx="104.7" cy="27" r="2.6"/><circle class="d" cx="104.7" cy="40" r="2.6"/><circle class="d" cx="104.7" cy="53" r="2.6"/><circle class="d" cx="104.7" cy="66" r="2.6"/><circle class="d" cx="104.7" cy="79" r="2.6"/><circle class="d" cx="104.7" cy="92" r="2.6"/><circle class="d" cx="104.7" cy="105" r="2.6"/><circle class="d" cx="115.0" cy="14" r="2.6"/><circle class="d" cx="115.0" cy="27" r="2.6"/><circle class="d" cx="115.0" cy="40" r="2.6"/><circle class="d" cx="115.0" cy="53" r="2.6"/><circle class="d" cx="115.0" cy="66" r="2.6"/><circle class="d" cx="115.0" cy="79" r="2.6"/><circle class="d" cx="115.0" cy="92" r="2.6"/><circle class="d" cx="115.0" cy="105" r="2.6"/><circle class="d" cx="125.3" cy="14" r="2.6"/><circle class="d" cx="125.3" cy="27" r="2.6"/><circle class="d" cx="125.3" cy="40" r="2.6"/><circle class="d" cx="125.3" cy="53" r="2.6"/><circle class="d" cx="125.3" cy="66" r="2.6"/><circle class="d" cx="125.3" cy="79" r="2.6"/><circle class="d" cx="125.3" cy="92" r="2.6"/><circle class="d" cx="125.3" cy="105" r="2.6"/><circle class="d" cx="135.6" cy="14" r="2.6"/><circle class="d" cx="135.6" cy="27" r="2.6"/><circle class="d" cx="135.6" cy="40" r="2.6"/><circle class="d" cx="135.6" cy="53" r="2.6"/><circle class="d" cx="135.6" cy="66" r="2.6"/><circle class="d" cx="135.6" cy="79" r="2.6"/><circle class="d" cx="135.6" cy="92" r="2.6"/><circle class="d" cx="135.6" cy="105" r="2.6"/><circle class="d" cx="145.9" cy="14" r="2.6"/><circle class="d" cx="145.9" cy="27" r="2.6"/><circle class="d" cx="145.9" cy="40" r="2.6"/><circle class="d" cx="145.9" cy="53" r="2.6"/><circle class="d" cx="145.9" cy="66" r="2.6"/><circle class="f" cx="145.9" cy="79" r="4.6"/><circle class="d" cx="145.9" cy="92" r="2.6"/><circle class="d" cx="145.9" cy="105" r="2.6"/><circle class="d" cx="156.2" cy="14" r="2.6"/><circle class="d" cx="156.2" cy="27" r="2.6"/><circle class="d" cx="156.2" cy="40" r="2.6"/><circle class="d" cx="156.2" cy="53" r="2.6"/><circle class="d" cx="156.2" cy="66" r="2.6"/><circle class="d" cx="156.2" cy="79" r="2.6"/><circle class="d" cx="156.2" cy="92" r="2.6"/><circle class="d" cx="156.2" cy="105" r="2.6"/><circle class="d" cx="166.5" cy="14" r="2.6"/><circle class="d" cx="166.5" cy="27" r="2.6"/><circle class="d" cx="166.5" cy="40" r="2.6"/><circle class="d" cx="166.5" cy="53" r="2.6"/><circle class="d" cx="166.5" cy="66" r="2.6"/><circle class="d" cx="166.5" cy="79" r="2.6"/><circle class="d" cx="166.5" cy="92" r="2.6"/><circle class="d" cx="166.5" cy="105" r="2.6"/><circle class="d" cx="176.8" cy="14" r="2.6"/><circle class="d" cx="176.8" cy="27" r="2.6"/><circle class="d" cx="176.8" cy="40" r="2.6"/><circle class="d" cx="176.8" cy="53" r="2.6"/><circle class="d" cx="176.8" cy="66" r="2.6"/><circle class="d" cx="176.8" cy="79" r="2.6"/><circle class="d" cx="176.8" cy="92" r="2.6"/><circle class="d" cx="176.8" cy="105" r="2.6"/><circle class="d" cx="187.1" cy="14" r="2.6"/><circle class="d" cx="187.1" cy="27" r="2.6"/><circle class="d" cx="187.1" cy="40" r="2.6"/><circle class="d" cx="187.1" cy="53" r="2.6"/><circle class="d" cx="187.1" cy="66" r="2.6"/><circle class="d" cx="187.1" cy="79" r="2.6"/><circle class="d" cx="187.1" cy="92" r="2.6"/><circle class="d" cx="187.1" cy="105" r="2.6"/></svg></div>
-      <h2>The fault that three trials missed</h2>
-      <p class="aim">Yellow marks started appearing on phone covers in mass production. I found where they came from and helped make sure they didn’t come back.</p>
-      <p class="effort-line"><strong>Effort</strong> Team of six, working with production and suppliers</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>Problem solving</span></li><li><span>Supplier management</span></li><li><span>Quality control</span></li><li><span>Team leadership</span></li><li><span>Manufacturing</span></li></ul>
-      <a class="button" href="case-studies/phone-trial-builds.html">Read the case study<span class="sr">: The fault that three trials missed</span></a>
-    </article></template>
-  <template id="preview-material-savings">    <!-- CASE STUDY CARD: Small amounts of waste, multiplied by a factory -->
-    <article class="case entry" data-group="Vivo" data-end="2022" data-skills="Manufacturing|Data analysis|Cost saving">
-      <p class="who"><span class="logo" aria-hidden="true">V<img src="images/logos/vivo.svg" alt=""></span><span><strong>Vivo Mobile India</strong> <span class="quiet">Associate Product Manager</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>of material saved a day</dt><dd><span class="sr">1 kg+</span><span class="count-up" aria-hidden="true">1 kg+</span></dd></div><div><dt>saved a day, approximately</dt><dd><span class="sr">$300</span><span class="count-up" aria-hidden="true">$300</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="44" y="6" width="112" height="108" rx="16"/><path d="M62 26h76v17H62v17h76v17H62v17h44"/><path class="a" d="M106 94h32"/></svg></div>
-      <h2>Small amounts of waste, multiplied by a factory</h2>
-      <p class="aim">I led a thermal gel study at Vivo that saved more than 1 kg of material every day.</p>
-      <p class="effort-line"><strong>Effort</strong> Sole lead, working with engineering and other teams</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span>Manufacturing</span></li><li><span>Data analysis</span></li><li><span>Cost saving</span></li></ul>
-      <a class="button" href="case-studies/material-savings.html">Read the case study<span class="sr">: Small amounts of waste, multiplied by a factory</span></a>
-    </article></template>
-  <template id="preview-crm-data-cleanse">    <!-- CASE STUDY CARD: Reports are only as good as the records behind them -->
-    <article class="case entry todo-only" data-group="IOSH" data-end="9999" data-skills="Dynamics 365|Data quality|Reporting">
-      <p class="draft-tag">Hidden online until it is finished</p>
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Product Owner</span></span></p>
-      <div class="big"><dl class="numbers"><div class="words"><dt>results to follow</dt><dd><span class="sr">In progress</span><span class="count-up" aria-hidden="true">In progress</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="10" width="192" height="22" rx="8"/><rect class="a dash" x="4" y="40" width="192" height="22" rx="8"/><rect x="4" y="70" width="192" height="22" rx="8"/><path class="t" d="M16 21h50M92 21h80M16 51h50M92 51h80M16 81h64M100 81h52"/></svg></div>
-      <h2>Reports are only as good as the records behind them</h2>
-      <p class="aim">I’m running a data cleanse on Dynamics 365 so the reports built on it can be trusted.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span><span>Dynamics 365</span></li><li><span>Data quality</span></li><li><span>Reporting</span></li></ul>
-      <a class="button" href="case-studies/crm-data-cleanse.html">Read the case study<span class="sr">: Reports are only as good as the records behind them</span></a>
-    </article></template>
-  <template id="preview-ai-automation">    <!-- CASE STUDY CARD: Getting four Microsoft tools to talk to each other -->
-    <article class="case entry todo-only" data-group="IOSH" data-end="9999" data-skills="Claude|Power BI|Dynamics 365|Power Apps|Power Automate">
-      <p class="draft-tag">Hidden online until it is finished</p>
-      <p class="who"><span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span><span><strong>IOSH</strong> <span class="quiet">Product Owner</span></span></p>
-      <div class="big"><dl class="numbers"><div><dt>tools connected</dt><dd><span class="sr">4</span><span class="count-up" aria-hidden="true">4</span></dd></div></dl><svg class="mini-art" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="6" y="8" width="46" height="34" rx="10"/><rect x="148" y="8" width="46" height="34" rx="10"/><rect x="6" y="78" width="46" height="34" rx="10"/><rect x="148" y="78" width="46" height="34" rx="10"/><path class="a" d="M52 25h48v70h48M52 95h48V25h48"/></svg></div>
-      <h2>Getting four Microsoft tools to talk to each other</h2>
-      <p class="aim">I use Claude to build automations at work that connect Power BI, Dynamics 365, Power Apps and Power Automate.</p>
-      <p class="effort-line todo-only"><strong>Effort</strong> To add: team and length</p>
-      <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">C<img src="images/logos/claude.svg" alt=""></span><span>Claude</span></li><li><span class="logo" aria-hidden="true">PB<img src="images/logos/powerbi.png" alt=""></span><span>Power BI</span></li><li><span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span><span>Dynamics 365</span></li><li><span class="logo" aria-hidden="true">PA<img src="images/logos/powerapps.png" alt=""></span><span>Power Apps</span></li><li><span class="logo" aria-hidden="true">PA<img src="images/logos/powerautomate.png" alt=""></span><span>Power Automate</span></li></ul>
-      <a class="button" href="case-studies/ai-automation.html">Read the case study<span class="sr">: Getting four Microsoft tools to talk to each other</span></a>
-    </article></template>
+  <a class="button line more-link" href="case-studies/index.html">See all case studies</a>
+  </div>
 </section>
 
 <!-- ==================== WALKING STICK ==================== -->
-<section class="section wrap" id="walking-stick">
+<section class="band" id="walking-stick">
+  <div class="wrap">
   <div class="section-top"><h2>The walking stick</h2><p>My grandfather needed one he could rely on, so I designed and built one myself. It’s now a registered design in India.</p></div>
   <div class="feature">
     <div class="model"><div class="drawing"><img src="images/walking-stick.png" alt="Line drawing of the walking stick base: four feet, two of them visible, hang from a plate below the central column and one has a spring"><button class="dot" type="button" aria-pressed="false" aria-label="1, Central column" data-name="Central column" data-text="The shaft of the stick fits in here." style="--x:49.8%;--y:17%">1</button><button class="dot" type="button" aria-pressed="false" aria-label="2, Knurled collar" data-name="Knurled collar" data-text="The ridges give your fingers something to grip when you turn it." style="--x:49.8%;--y:44%">2</button><button class="dot" type="button" aria-pressed="false" aria-label="3, Hex nut" data-name="Hex nut" data-text="Holds a foot to the plate." style="--x:71%;--y:17.5%">3</button><button class="dot" type="button" aria-pressed="false" aria-label="4, Support plate" data-name="Support plate" data-text="Joins all the feet to the column and shares the load between them." style="--x:49.8%;--y:63.5%">4</button><button class="dot" type="button" aria-pressed="true" aria-label="5, Compression spring" data-name="Compression spring" data-text="Lets a foot move up and down, so it can meet ground that isn’t flat." style="--x:71%;--y:74%">5</button><button class="dot" type="button" aria-pressed="false" aria-label="6, Rigid base pad" data-name="Rigid base pad" data-text="Stays fixed to give the stick a steady point." style="--x:28.8%;--y:83%">6</button><button class="dot" type="button" aria-pressed="false" aria-label="7, Sprung base pad" data-name="Sprung base pad" data-text="Moves with its spring to find the ground." style="--x:71%;--y:89%">7</button></div>
@@ -237,10 +165,12 @@
       <a class="button" href="projects/walking-stick.html">Read the full story</a>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- ==================== PROJECTS ==================== -->
-<section class="section wrap" id="projects">
+<section class="band alt" id="projects">
+  <div class="wrap">
   <div class="section-top"><h2>Projects</h2><p>Things I’ve planned, built and seen through to the end.</p></div>
   <div class="shelf">
     <!-- PROJECT PANEL: DukaanJi™ -->
@@ -249,7 +179,7 @@
       <h3><button type="button" aria-expanded="false" aria-controls="about-dukaanji">DukaanJi™<span class="plus" aria-hidden="true"></span></button></h3>
       <div class="panel-body" id="about-dukaanji"><div class="panel-inner">
         <p>I wanted to build an online shop from nothing and learn every part of running one.</p>
-        <a class="button" href="projects/dukaanji.html">Read more<span class="sr"> about DukaanJi™</span></a>
+        <a class="button" href="projects/dukaanji.html">Explore DukaanJi™</a>
       </div></div>
     </article>
     <!-- PROJECT PANEL: DARPAN By Usha -->
@@ -258,7 +188,7 @@
       <h3><button type="button" aria-expanded="false" aria-controls="about-darpan-by-usha">DARPAN By Usha<span class="plus" aria-hidden="true"></span></button></h3>
       <div class="panel-body" id="about-darpan-by-usha"><div class="panel-inner">
         <p>My mum’s designs kept getting lost on her phone, so I gave her boutique a website that keeps them all in one place.</p>
-        <a class="button" href="projects/darpan-by-usha.html">Read more<span class="sr"> about DARPAN By Usha</span></a>
+        <a class="button" href="projects/darpan-by-usha.html">Read about DARPAN By Usha</a>
       </div></div>
     </article>
     <!-- PROJECT PANEL: Less waste in small parts -->
@@ -267,7 +197,7 @@
       <h3><button type="button" aria-expanded="false" aria-controls="about-lean-at-vivo">Less waste in small parts<span class="plus" aria-hidden="true"></span></button></h3>
       <div class="panel-body" id="about-lean-at-vivo"><div class="panel-inner">
         <p>At Vivo I led a team from several departments to cut the waste of low value smartphone parts.</p>
-        <a class="button" href="projects/lean-at-vivo.html">Read more<span class="sr"> about Less waste in small parts</span></a>
+        <a class="button" href="projects/lean-at-vivo.html">See how we cut the waste</a>
       </div></div>
     </article>
     <!-- PROJECT PANEL: Go-kart -->
@@ -276,219 +206,110 @@
       <h3><button type="button" aria-expanded="false" aria-controls="about-go-kart">Go-kart<span class="plus" aria-hidden="true"></span></button></h3>
       <div class="panel-body" id="about-go-kart"><div class="panel-inner">
         <p>My final year team designed and built a go-kart that drives. I designed how it steers.</p>
-        <a class="button" href="projects/go-kart.html">Read more<span class="sr"> about Go-kart</span></a>
+        <a class="button" href="projects/go-kart.html">See how we built the go-kart</a>
       </div></div>
     </article>
     <a class="panel-all" href="projects/index.html">See all projects<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-</section>
-
-<!-- ==================== EXPERIENCE ==================== -->
-<section class="section wrap" id="experience">
-  <div class="section-top"><h2>Experience</h2></div>
-  <div class="axis" aria-hidden="true"><ol><li>2015</li><li>2016</li><li>2017</li><li>2018</li><li>2019</li><li>2020</li><li>2021</li><li>2022</li><li>2023</li><li>2024</li><li>2025</li><li>2026</li></ol></div>
-  <div>
-    <details class="role" id="role-iosh-po" open>
-      <summary>
-        <span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span>
-        <span><h3>Product Owner</h3><span class="place">Institution of Occupational Safety and Health (IOSH)</span><span class="place quiet">Wigston, Leicester, UK</span></span>
-        <span class="when">Aug 2026 to now</span>
-        <span class="lane" aria-hidden="true"><span style="--from:11.58;--to:11.97" data-now></span></span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="drawer"><div class="role-body">
-        <ul><li>Own the product backlog, from the first request to release</li><li>Turn business needs into user stories, acceptance criteria and success measures</li><li>Work with senior leaders, developers and suppliers to agree what comes first</li><li>Use data to decide what to build and to check that it worked</li></ul><div class="role-cases todo-only"><h4>Case studies from this role</h4><ul><li class="todo-only"><a class="mini" href="case-studies/crm-data-cleanse.html" aria-haspopup="dialog" data-preview="crm-data-cleanse"><b>In progress</b><span>Reports are only as good as the records behind them</span></a></li><li class="todo-only"><a class="mini" href="case-studies/ai-automation.html" aria-haspopup="dialog" data-preview="ai-automation"><b>4</b><span>Getting four Microsoft tools to talk to each other</span></a></li></ul></div>
-      </div></div>
-    </details>
-    <details class="role" id="role-iosh-apm">
-      <summary>
-        <span class="logo" aria-hidden="true"><small>IOSH</small><img src="images/logos/iosh-logo.png" alt=""></span>
-        <span><h3>Assistant Product Manager</h3><span class="place">Institution of Occupational Safety and Health (IOSH)</span><span class="place quiet">Wigston, Leicester, UK</span></span>
-        <span class="when">Mar 2024 to Aug 2026</span>
-        <span class="lane" aria-hidden="true"><span style="--from:9.17;--to:11.58"></span></span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="drawer"><div class="role-body">
-        <ul><li>Used data to find what was holding products back, then fixed it</li><li>Moved delivery from waterfall to Agile</li><li>Connected systems and automated manual work to bring costs down</li><li>Built reports used by senior leadership and the product team</li></ul><div class="role-cases"><h4>Case studies from this role</h4><ul><li><a class="mini" href="case-studies/provider-onboarding.html" aria-haspopup="dialog" data-preview="provider-onboarding"><b>15%</b><span>The same details were being typed in twice</span></a></li><li><a class="mini" href="case-studies/learner-retention.html" aria-haspopup="dialog" data-preview="learner-retention"><b>14%</b><span>Learners were leaving between two modules</span></a></li><li><a class="mini" href="case-studies/faster-releases.html" aria-haspopup="dialog" data-preview="faster-releases"><b>85%</b><span>Finished work was waiting for unfinished work</span></a></li></ul></div>
-      </div></div>
-    </details>
-    <details class="role" id="role-vivo">
-      <summary>
-        <span class="logo" aria-hidden="true">V<img src="images/logos/vivo.svg" alt=""></span>
-        <span><h3>Associate Product Manager</h3><span class="place">Vivo Mobile India</span><span class="place quiet">India</span></span>
-        <span class="when">Jun 2019 to Jun 2022</span>
-        <span class="lane" aria-hidden="true"><span style="--from:4.42;--to:7.50"></span></span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="drawer"><div class="role-body">
-        <ul><li>Took the hardware for new smartphones from trial builds to mass production</li><li>Planned the raw materials, using Oracle ERP and Windchill</li><li>Managed a team of six project and product managers</li><li>Worked with suppliers on quality, stock and cost</li></ul><div class="role-cases"><h4>Case studies from this role</h4><ul><li><a class="mini" href="case-studies/phone-trial-builds.html" aria-haspopup="dialog" data-preview="phone-trial-builds"><b>1 hour</b><span>The fault that three trials missed</span></a></li><li><a class="mini" href="case-studies/material-savings.html" aria-haspopup="dialog" data-preview="material-savings"><b>1 kg+</b><span>Small amounts of waste, multiplied by a factory</span></a></li></ul></div>
-      </div></div>
-    </details>
   </div>
 </section>
 
-<!-- ==================== EDUCATION ==================== -->
-<section class="section wrap" id="education">
-  <div class="section-top"><h2>Education</h2></div>
-  <div class="axis" aria-hidden="true"><ol><li>2015</li><li>2016</li><li>2017</li><li>2018</li><li>2019</li><li>2020</li><li>2021</li><li>2022</li><li>2023</li><li>2024</li><li>2025</li><li>2026</li></ol></div>
-  <div>
-    <details class="role" id="edu-mba">
-      <summary>
-        <span class="logo" aria-hidden="true">LU<img src="images/logos/mba.png" alt=""></span>
-        <span><h3>Master of Business Administration</h3><span class="place">Loughborough University</span><span class="place quiet">Loughborough, UK</span></span>
-        <span class="when">2022 to 2023</span>
-        <span class="lane" aria-hidden="true"><span style="--from:7.72;--to:8.95"></span></span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="drawer"><div class="role-body">
-        <ul><li>Graduated with Distinction</li><li>Won the Top Student Prize</li></ul><div class="role-cases"><h4>Project from this degree</h4><ul><li><a class="mini project" href="projects/supply-chain.html"><b>A stronger supply chain for smartphones</b><span>My dissertation, on how Vivo could cope with disruption</span></a></li></ul></div>
-      </div></div>
-    </details>
-    <details class="role" id="edu-btech">
-      <summary>
-        <span class="logo" aria-hidden="true">GG<img src="images/logos/btech.png" alt=""></span>
-        <span><h3>B.Tech in Mechanical and Automation Engineering</h3><span class="place">Guru Gobind Singh Indraprastha University</span><span class="place quiet">Delhi, India</span></span>
-        <span class="when">2015 to 2019</span>
-        <span class="lane" aria-hidden="true"><span style="--from:0.60;--to:4.42"></span></span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="drawer"><div class="role-body">
-        <ul><li>Scored 9.04 out of 10, top of the class</li><li>Learned the CAD and manufacturing skills I still use at home</li></ul><div class="role-cases"><h4>Project from this degree</h4><ul><li><a class="mini project" href="projects/go-kart.html"><b>Go-kart</b><span>My final year project. I designed the steering</span></a></li></ul></div>
-      </div></div>
-    </details>
-  </div>
-</section>
-
-<!-- ==================== TECH STACK ==================== -->
-<section class="section wrap" id="tech-stack">
-  <div class="section-top"><h2>Tech stack</h2><p>Not sure what one of these is? Pick it and I’ll explain in plain English.</p></div>
-  <fieldset class="filters"><legend>Show me</legend>
-    <label class="chip"><input type="radio" name="group" value="all" checked><span>All</span></label>
-    <label class="chip"><input type="radio" name="group" value="product"><span>Product</span></label>
-    <label class="chip"><input type="radio" name="group" value="data"><span>Data</span></label>
-    <label class="chip"><input type="radio" name="group" value="ai"><span>AI</span></label>
-    <label class="chip"><input type="radio" name="group" value="making"><span>Hardware and 3D</span></label>
-    <label class="chip"><input type="radio" name="group" value="web"><span>Web and design</span></label>
-    <label class="chip"><input type="radio" name="group" value="microsoft"><span>Microsoft</span></label>
-  </fieldset>
-  <div class="picker one" id="tools-shown">
-      <span class="field-name" id="tools-shown-name">Show me</span>
-      <button class="drop field" type="button" aria-expanded="false" aria-controls="tools-shown-list" aria-labelledby="tools-shown-name tools-shown-now"><span id="tools-shown-now">All</span></button>
-      <div class="picker-list" id="tools-shown-list" hidden>
-        <fieldset><legend class="sr">Show me</legend>
-          <label class="tick"><input type="radio" name="group-menu" value="all" checked><span>All</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="product"><span>Product</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="data"><span>Data</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="ai"><span>AI</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="making"><span>Hardware and 3D</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="web"><span>Web and design</span></label>
-          <label class="tick"><input type="radio" name="group-menu" value="microsoft"><span>Microsoft</span></label>
-        </fieldset>
-      </div>
+<!-- ==================== HOW I GOT HERE ==================== -->
+<section class="band" id="how-i-got-here">
+  <div class="wrap">
+  <div class="section-top"><h2>How I got here</h2></div>
+  <div class="path-box">
+    <div class="path-chart" data-first="2015" style="--first:2015;--years:12;--end:2027">
+      <ol class="path-years" aria-hidden="true"><li style="--i:0">2015</li><li style="--i:1">2016</li><li style="--i:2">2017</li><li style="--i:3">2018</li><li style="--i:4">2019</li><li style="--i:5">2020</li><li style="--i:6">2021</li><li style="--i:7">2022</li><li style="--i:8">2023</li><li style="--i:9">2024</li><li style="--i:10">2025</li><li style="--i:11">2026</li></ol>
+      <ol class="path">
+        <li class="now" data-now style="--from:2026.6;--to:2026.98"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><b>Product Owner<span class="tall-only">, IOSH</span></b><span class="long">IOSH, promoted in August 2026<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span></li>
+        <li class="before-now" style="--from:2024.17;--to:2026.6"><b>Assistant Product Manager</b>IOSH</li>
+        <li class="study" style="--from:2022.7;--to:2023.98"><b>MBA</b><span class="tall-only">Loughborough University</span><span class="wide-only">Distinction</span></li>
+        <li class="work" style="--from:2019.42;--to:2022.5"><b>Associate Product Manager</b>Vivo Mobile India</li>
+        <li class="study" style="--from:2015.6;--to:2019.42"><b>B.Tech</b>Mechanical and Automation Engineering</li>
+      </ol>
     </div>
-  <div class="kit">
-    <div class="about-tool" aria-live="polite">
-      <span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span>
-      <h3>Dynamics 365</h3>
-      <p class="what">Microsoft’s system for keeping customer records and running business processes. I mostly use Dynamics 365 Sales, in the Sales Hub app, for accounts, products and reference data.</p>
-      <p class="more"><a href="case-studies/provider-onboarding.html">How I connected it to onboarding</a></p>
-    </div>
-    <ul class="tiles">
-        <li><button class="tile" type="button" id="tool-dynamics-365" aria-pressed="true" data-group="data microsoft" data-what="Microsoft’s system for keeping customer records and running business processes. I mostly use Dynamics 365 Sales, in the Sales Hub app, for accounts, products and reference data." data-link="case-studies/provider-onboarding.html" data-link-text="How I connected it to onboarding"><span class="logo" aria-hidden="true">D3<img src="images/logos/dynamics.png" alt=""></span><span><span class="tool-name">Dynamics 365</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-dataverse" aria-pressed="false" data-group="data microsoft" data-what="Stores the business data behind Power Apps and Dynamics 365 in one secure place."><span class="logo" aria-hidden="true">D<img src="images/logos/dataverse.png" alt=""></span><span><span class="tool-name">Dataverse</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-power-bi" aria-pressed="false" data-group="data microsoft" data-what="Turns raw data into charts and reports people can act on. I use Power Query to clean the data and DAX for the calculations." data-link="case-studies/learner-retention.html" data-link-text="How I used it to find where learners left"><span class="logo" aria-hidden="true">PB<img src="images/logos/powerbi.png" alt=""></span><span><span class="tool-name">Power BI</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-excel" aria-pressed="false" data-group="data microsoft" data-what="Sorts, tracks and analyses information in a spreadsheet. I use XLOOKUP, VLOOKUP, pivot tables, conditional formatting and Gantt charts, and I link it to Power Automate. Keyboard shortcuts keep me quick."><span class="logo" aria-hidden="true">E<img src="images/logos/excel.png" alt=""></span><span><span class="tool-name">Excel</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-power-automate" aria-pressed="false" data-group="data microsoft" data-what="Moves information between apps so nobody has to copy and paste it."><span class="logo" aria-hidden="true">PA<img src="images/logos/powerautomate.png" alt=""></span><span><span class="tool-name">Power Automate</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-jira" aria-pressed="false" data-group="product" data-what="Keeps a team’s work in one list and shows who is doing what."><span class="logo" aria-hidden="true">J<img src="images/logos/jira.png" alt=""></span><span><span class="tool-name">Jira</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-notion" aria-pressed="false" data-group="product" data-what="Keeps notes, documents and plans in one shared place."><span class="logo" aria-hidden="true">N<img src="images/logos/notion.png" alt=""></span><span><span class="tool-name">Notion</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-claude" aria-pressed="false" data-group="ai" data-what="An AI assistant. I use it to build automations at work, such as getting Power BI, Dynamics 365, Power Apps and Power Automate to talk to each other." data-link="case-studies/ai-automation.html" data-link-text="The automation I built with it"><span class="logo" aria-hidden="true">C<img src="images/logos/claude.svg" alt=""></span><span><span class="tool-name">Claude</span></span></button></li>
-        <li><button class="tile" type="button" id="tool-fusion-360" aria-pressed="false" data-group="making" data-what="Designs 3D objects on a computer before making them. My favourite tool, and I use it most weeks." data-link="projects/designerd.html" data-link-text="Models I designed with it"><span class="logo" aria-hidden="true">F3<img src="images/logos/fusion360.png" alt=""></span><span><span class="tool-name">Fusion 360</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-azure-devops" aria-pressed="false" data-group="product microsoft" data-what="Where developers plan and track their work. I write the user stories and acceptance criteria, then follow progress here. Another team runs it." data-link="case-studies/faster-releases.html" data-link-text="How releases got faster"><span class="logo" aria-hidden="true">AD<img src="images/logos/azure.png" alt=""></span><span><span class="tool-name">Azure DevOps</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-microsoft-lists" aria-pressed="false" data-group="product microsoft" data-what="Keeps shared lists and trackers. I use it for support tickets and the backlog."><span class="logo" aria-hidden="true">ML<img src="images/logos/lists.png" alt=""></span><span><span class="tool-name">Microsoft Lists</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-microsoft-project" aria-pressed="false" data-group="product microsoft" data-what="Plans bigger projects, with dates and dependencies." data-link="projects/go-kart.html" data-link-text="The go-kart we planned with it"><span class="logo" aria-hidden="true">MP<img src="images/logos/project.png" alt=""></span><span><span class="tool-name">Microsoft Project</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-miro" aria-pressed="false" data-group="product" data-what="An online whiteboard for workshops, planning and mapping out ideas."><span class="logo" aria-hidden="true">M<img src="images/logos/miro.png" alt=""></span><span><span class="tool-name">Miro</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-trello" aria-pressed="false" data-group="product" data-what="A simple board for moving tasks from to do to done."><span class="logo" aria-hidden="true">T<img src="images/logos/trello.png" alt=""></span><span><span class="tool-name">Trello</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-visio" aria-pressed="false" data-group="product microsoft" data-what="Draws process maps and flowcharts. I also use Lucidchart for this."><span class="logo" aria-hidden="true">V<img src="images/logos/visio.png" alt=""></span><span><span class="tool-name">Visio</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-microsoft-365" aria-pressed="false" data-group="data microsoft" data-what="Microsoft’s office apps. I use Word, PowerPoint, Teams, SharePoint, Planner, Forms and Bookings."><span class="logo" aria-hidden="true">M3<img src="images/logos/msoffice.png" alt=""></span><span><span class="tool-name">Microsoft 365</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-power-apps" aria-pressed="false" data-group="data microsoft" data-what="Builds simple business apps without much code."><span class="logo" aria-hidden="true">PA<img src="images/logos/powerapps.png" alt=""></span><span><span class="tool-name">Power Apps</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-chatgpt" aria-pressed="false" data-group="ai" data-what="An AI assistant. I use it day to day for drafting, research and testing ideas."><span class="logo" aria-hidden="true">C<img src="images/logos/chatgpt.png" alt=""></span><span><span class="tool-name">ChatGPT</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-claude-code" aria-pressed="false" data-group="ai" data-what="A version of Claude that writes and edits code from plain instructions."><span class="logo" aria-hidden="true">CC<img src="images/logos/claude-code.png" alt=""></span><span><span class="tool-name">Claude Code</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-copilot" aria-pressed="false" data-group="ai microsoft" data-what="Microsoft’s AI assistant, built into its office apps. I use it day to day."><span class="logo" aria-hidden="true">C<img src="images/logos/copilot.png" alt=""></span><span><span class="tool-name">Copilot</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-copilot-studio" aria-pressed="false" data-group="ai microsoft" data-what="Builds AI assistants that answer questions and do tasks using a company’s own information."><span class="logo" aria-hidden="true">CS<img src="images/logos/copilot-studio.png" alt=""></span><span><span class="tool-name">Copilot Studio</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-gemini" aria-pressed="false" data-group="ai" data-what="Google’s AI assistant. I use Gemini Pro for code, from Power BI formulas to my mum’s website." data-link="projects/darpan-by-usha.html" data-link-text="The website I made with it"><span class="logo" aria-hidden="true">G<img src="images/logos/gemini.png" alt=""></span><span><span class="tool-name">Gemini</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-bambu-studio" aria-pressed="false" data-group="making" data-what="Prepares a 3D design so a 3D printer can make it." data-link="projects/designerd.html" data-link-text="Models I printed with it"><span class="logo" aria-hidden="true">BS<img src="images/logos/bambu.png" alt=""></span><span><span class="tool-name">Bambu Studio</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-ptc-windchill" aria-pressed="false" data-group="making" data-what="Keeps designs, parts lists and versions of a product in one place. This is called PLM software. I used it at Vivo."><span class="logo" aria-hidden="true">PW<img src="images/logos/windchill.png" alt=""></span><span><span class="tool-name">PTC Windchill</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-solidworks" aria-pressed="false" data-group="making" data-what="Professional 3D design software used by engineers. I use it most weeks." data-link="projects/walking-stick.html" data-link-text="The walking stick I designed in it"><span class="logo" aria-hidden="true">S<img src="images/logos/solidworks.png" alt=""></span><span><span class="tool-name">SolidWorks</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-github" aria-pressed="false" data-group="web" data-what="Stores code and keeps a history of every change. I use it to publish my websites."><span class="logo" aria-hidden="true">G<img src="images/logos/github.png" alt=""></span><span><span class="tool-name">GitHub</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-html-css-and-javascript" aria-pressed="false" data-group="web" data-what="What websites are made of. I can read the code, check it and make small edits. AI writes it." data-link="projects/darpan-by-usha.html" data-link-text="A website I designed"><span class="logo" aria-hidden="true">HC<img src="images/logos/html.png" alt=""></span><span><span class="tool-name">HTML, CSS and JavaScript</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-shopify" aria-pressed="false" data-group="web" data-what="Runs online shops. I design custom sections for mine and AI writes the code." data-link="projects/dukaanji.html" data-link-text="The shop I built"><span class="logo" aria-hidden="true">S<img src="images/logos/shopify.svg" alt=""></span><span><span class="tool-name">Shopify</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-vs-code" aria-pressed="false" data-group="web microsoft" data-what="Where I check, edit and publish my websites."><span class="logo" aria-hidden="true">VC<img src="images/logos/vscode.png" alt=""></span><span><span class="tool-name">VS Code</span></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-oracle-erp" aria-pressed="false" data-group="product" data-what="Keeps track of a company’s materials, orders and stock. I used it at Vivo to plan raw materials."><span class="logo" aria-hidden="true">OE<img src="images/logos/oracle.png" alt=""></span><span><span class="tool-name">Oracle ERP</span><small>Used before</small></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-ansys" aria-pressed="false" data-group="making" data-what="Tests a design on a computer to see if it would bend or break." data-link="projects/go-kart.html" data-link-text="The go-kart my team tested with it"><span class="logo" aria-hidden="true">A<img src="images/logos/ansys.png" alt=""></span><span><span class="tool-name">ANSYS</span><small>Used before</small></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-autocad" aria-pressed="false" data-group="making" data-what="Creates precise technical drawings."><span class="logo" aria-hidden="true">A<img src="images/logos/autocad.png" alt=""></span><span><span class="tool-name">AutoCAD</span><small>Used before</small></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-ptc-creo" aria-pressed="false" data-group="making" data-what="3D design software for complex engineered parts."><span class="logo" aria-hidden="true">PC<img src="images/logos/ptccreo.png" alt=""></span><span><span class="tool-name">PTC Creo</span><small>Used before</small></span></button></li>
-        <li class="extra"><button class="tile" type="button" id="tool-figma" aria-pressed="false" data-group="web" data-what="Designs app and website screens and lets people click through them."><span class="logo" aria-hidden="true">F<img src="images/logos/figma.png" alt=""></span><span><span class="tool-name">Figma</span><small>Used before</small></span></button></li>
-    </ul>
-    <button class="button line more-tools" type="button" aria-expanded="false" data-all="Show all 34 tools">Show all 34 tools</button>
+    <p class="key"><span><i></i>Work</span><span><i class="study"></i>Study</span></p>
+  </div>
+  <a class="button more-link" href="experience.html">See my full experience</a>
   </div>
 </section>
 
-<!-- ==================== RECOMMENDATIONS ==================== -->
-<section class="section wrap" id="recommendations">
-  <div class="section-top"><h2>Recommendations</h2><p>From people I’ve worked with.</p></div>
-  <div class="recs">
-    <figure class="rec">
-      <blockquote><p>Naman consistently demonstrated exceptional problem-solving skills, especially in optimizing processes and improving operational efficiency. His ability to analyze data and translate it into actionable strategies has been invaluable.</p></blockquote>
-      <figcaption><strong>Gaurav Chaubey</strong><span class="quiet">Vivo, 2024</span></figcaption>
-    </figure>
-    <figure class="rec">
-      <blockquote><p>Naman consistently embraced challenges, readily volunteering for various projects and tasks. His unique approach and innovative ideas set him apart.</p></blockquote>
-      <figcaption><strong>Aditya Dahiya</strong><span class="quiet">Vivo, 2024</span></figcaption>
-    </figure>
+<!-- ==================== RECOMMENDATION ==================== -->
+<section class="band alt" id="recommendation">
+  <div class="wrap">
+  <h2>What colleagues say</h2>
+  <figure class="voice">
+    <blockquote><p>“Naman consistently demonstrated exceptional problem-solving skills, especially in optimizing processes and improving operational efficiency. His ability to analyze data and translate it into actionable strategies has been invaluable.”</p></blockquote>
+    <figcaption class="by"><strong>Gaurav Chaubey</strong>Senior Planning Engineer, Vivo</figcaption>
+  </figure>
+  <a class="button line more-link" href="experience.html#colleagues">Read all recommendations</a>
   </div>
-  <a class="button line after" href="https://www.linkedin.com/in/namanagg/details/recommendations/">See them all on LinkedIn</a>
 </section>
 </main>
 
-<footer class="contact" id="contact">
+<footer class="foot" id="contact">
   <div class="wrap">
-    <h2>Say hello</h2>
-    <p class="mail"><a href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a> <button class="copy-mail needs-js" type="button" data-copy="naman.m4444@gmail.com">Copy</button> <span role="status"></span></p>
-    <ul class="social">
-      <li><a href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg><span>LinkedIn</span><span class="sr"></span></a></li>
-      <li><a href="https://github.com/whoisnaman"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><span class="sr"></span></a></li>
-      <li><a href="https://makerworld.com/en/@iprint247"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M27.2867 2.68142L20.8492 0.160571L20.4386 0L20.0257 0.160571L13.9977 2.51861L7.96978 0.160571L7.56139 0L7.15188 0.160571L0.713275 2.68142L0 2.96102V25.0401L0.713275 25.3186L7.15188 27.8394L7.56139 28L7.97091 27.8394L14 25.4814L20.028 27.8394L20.4386 28L20.8492 27.8394L27.2867 25.3186L28 25.0401V2.96102L27.2867 2.68142ZM20.4386 1.20372L26.8772 3.7257V12.8356L20.4386 10.3158V1.20372ZM14.4095 13.8787L20.4386 11.5207L26.4677 13.8787L26.7748 13.9989L26.4677 14.119L20.4386 16.4771L14.4095 14.119L14.1024 13.9989L14.4095 13.8787ZM7.56139 1.20372L14 3.7257V12.8356L7.56139 10.3147V1.20372ZM1.53343 13.8787L7.56139 11.5207L13.5905 13.8787L13.8976 13.9989L13.5905 14.119L7.56139 16.4771L1.53343 14.119L1.22629 13.9989L1.53343 13.8787ZM1.12504 24.2732V15.1588L7.56365 17.6785V26.7895L1.12504 24.2732ZM14.0022 24.2732V15.1588L20.4409 17.6785V26.7895L14.0022 24.2732Z"/></svg><span>MakerWorld</span><span class="sr">, my 3D models</span></a></li>
-    </ul>
-    <div class="last">
-      <p>&copy; <span class="this-year">2026</span> Naman Aggarwal. All rights reserved.</p>
-      <p class="legal">All product names, logos and brands are the property of their respective owners.</p>
-      <p><a href="privacy.html">Privacy</a> <a href="#main">Back to top</a></p>
+    <h2>I speak hardware, software and human. <span>Say hello in any of them.</span></h2>
+    <p class="pitch">I own products, run projects and sit between the engineers who build things, the developers who code them and the people who use them.</p>
+    <div class="foot-links">
+      <div class="reach">
+      <button class="button needs-js" type="button" data-copy="naman.m4444@gmail.com" aria-label="Copy my email address, naman.m4444@gmail.com"><span class="reach-text">naman.m4444@<wbr>gmail.com</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></svg></button>
+      <noscript><a class="button" href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a></noscript>
+      <a class="button line" href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg><span>LinkedIn</span></a>
+      <span class="sr" role="status"></span>
     </div>
+      <a class="designs" href="https://makerworld.com/en/@iprint247">Explore my 3D designs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="foot-end">
+      <p>&copy; <span class="this-year">2026</span> Naman Aggarwal. All rights reserved.</p>
+      <strong>V6.15</strong>
+      <a href="accessibility.html">Accessibility</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="to-top" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>Back to top</a>
+    </div>
+    <p class="legal">All product names, logos and brands are the property of their respective owners.</p>
   </div>
 </footer>
 
-<dialog class="viewer" aria-label="Photo">
-  <div class="viewer-top"><p class="viewer-count"></p><button class="icon viewer-close" type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <img alt="">
-  <p class="viewer-text" aria-live="polite"></p>
-  <div class="viewer-move"><button class="button line viewer-back" type="button">Previous</button><button class="button line viewer-on" type="button">Next</button></div>
-</dialog>
-
-<dialog class="preview" aria-label="Case study preview">
-  <button class="icon preview-close" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  <div class="preview-body"></div>
-</dialog>
-
-<dialog class="finder" aria-label="Search this site">
+<dialog class="finder" aria-labelledby="finder-title">
   <div class="finder-top">
-    <label for="find">Search this site</label>
-    <input id="find" type="search" autocomplete="off" spellcheck="false">
-    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <fieldset class="filters"><legend class="sr">Show only</legend><label class="chip"><input type="radio" name="find-type" value="" checked><span>All</span></label><label class="chip"><input type="radio" name="find-type" value="Case study"><span>Case studies</span></label><label class="chip"><input type="radio" name="find-type" value="Project"><span>Projects</span></label><label class="chip"><input type="radio" name="find-type" value="Experience"><span>Experience</span></label><label class="chip"><input type="radio" name="find-type" value="Tool"><span>Tools</span></label></fieldset>
+    <h2 id="finder-title">Search</h2>
+    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="field-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="find" type="search" autocomplete="off" spellcheck="false" aria-label="Search or jump to" placeholder="Search or jump to"></div>
   </div>
-  <p class="count" role="status"></p>
-  <ul></ul>
-  <button class="button line show-all" type="button" hidden>Show all</button>
+  <div class="finder-body">
+    <!-- What people see before they type -->
+    <div class="start">
+      <h3>Jump to</h3>
+      <ul class="jumps"><li><a href="case-studies/index.html">Case studies</a></li><li><a href="projects/index.html">Projects</a></li><li><a href="experience.html#my-career">My career</a></li><li><a href="experience.html#tools">Tools I use</a></li><li><a href="experience.html#colleagues">What colleagues say</a></li><li><a href="experience.html#certificates">Certificates</a></li></ul>
+      <h3>Make it yours</h3>
+      <button class="row" type="button" data-do="theme"><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><b></b></button>
+      <button class="row" type="button" data-do="settings"><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      <a class="row" href="accessibility.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="6.6" r=".7" fill="currentColor"/><path d="M7.5 9.5h9M12 9.5v4M12 13.5l-2.5 4M12 13.5l2.5 4"/></svg>Accessibility</a>
+      <h3>Talk to me</h3>
+      <button class="row" type="button" data-do="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><b>Copy my email address</b></button>
+      <a class="row" href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>LinkedIn</a>
+    </div>
+    <div class="answers" hidden>
+      <p class="count" role="status"></p>
+      <ul></ul>
+      <button class="button line show-all" type="button" hidden>Show all</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <div class="settings-top"><h2 id="settings-title">Reading settings</h2><button class="icon" type="submit" aria-label="Close reading settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <fieldset class="opts"><legend>Text size</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-size" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-size" value="large"><span class="is-large">Large</span></label><label class="opt"><input type="radio" name="set-size" value="largest"><span class="is-largest">Largest</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Contrast</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-contrast" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-contrast" value="high"><span>High</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Spacing</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-spacing" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-spacing" value="wide"><span class="is-wide">Wide</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Movement</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-motion" value="on" checked><span>On</span></label><label class="opt"><input type="radio" name="set-motion" value="off"><span>Off</span></label></div></fieldset>
+    <div class="settings-end"><button class="button line settings-reset" type="button">Reset to default</button><button class="button" type="submit">Done</button></div>
+    <a class="help-link" href="accessibility.html#try">Not sure what you need? See what each setting does</a>
+    <span class="sr" role="status"></span>
+  </form>
 </dialog>
 </body>
 </html>

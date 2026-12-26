@@ -101,7 +101,7 @@
 
   window.showWalkingStick = function (model) {
     const box = model.querySelector(".drawing"), tools = model.querySelector(".model-tools"), dots = [...box.querySelectorAll(".dot")];
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const calm = { get matches() { return document.documentElement.dataset.motion !== "on"; } };
     const canvas = document.createElement("canvas");
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });   /* throws if the browser cannot do 3D */
     renderer.toneMapping = T.NeutralToneMapping;

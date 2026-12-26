@@ -1,10 +1,11 @@
 const root = document.documentElement;
-const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+/* Movement can be turned off on the device or in the reading settings */
+const calm = { get matches() { return root.dataset.motion !== "on"; } };
 const $ = (s, from = document) => from.querySelector(s);
 const $$ = (s, from = document) => [...from.querySelectorAll(s)];
 
 /* ---------- 1. Missing logos fall back to initials ---------- */
-const checkLogos = (from = document) => $$(".logo img, .brand img, .statement img", from).forEach((img) => {
+const checkLogos = (from = document) => $$(".logo img, .brand img", from).forEach((img) => {
   const drop = () => img.remove();
   if (img.complete && !img.naturalWidth) drop(); else img.addEventListener("error", drop);
 });
@@ -22,14 +23,15 @@ const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
 function showTheme(theme) {
   root.dataset.theme = theme;
   switches.forEach((s) => s.setAttribute("aria-checked", String(theme === "dark")));
-  requestAnimationFrame(() => { showContrast(); showColours(); });
+  $$("[data-set-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === theme)));
+  $$('[data-do="theme"] b').forEach((b) => { b.textContent = theme === "dark" ? "Turn on light mode" : "Turn on dark mode"; });
+  requestAnimationFrame(showColours);
 }
+function pickTheme(theme) { showTheme(theme); keep("theme", theme); }
+const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage is blocked, carry on */ } };
 showTheme(root.dataset.theme);
-switches.forEach((s) => s.addEventListener("click", () => {
-  const theme = root.dataset.theme === "dark" ? "light" : "dark";
-  showTheme(theme);
-  try { localStorage.setItem("theme", theme); } catch { /* storage is blocked, carry on */ }
-}));
+switches.forEach((s) => s.addEventListener("click", () => pickTheme(root.dataset.theme === "dark" ? "light" : "dark")));
+$$("[data-set-theme]").forEach((b) => b.addEventListener("click", () => pickTheme(b.dataset.setTheme)));
 deviceDark.addEventListener("change", (e) => {
   let saved = null;
   try { saved = localStorage.getItem("theme"); } catch { /* storage is blocked */ }
@@ -39,6 +41,7 @@ deviceDark.addEventListener("change", (e) => {
 const forget = $(".forget-theme");
 if (forget) forget.addEventListener("click", () => {
   try { localStorage.removeItem("theme"); } catch { /* nothing was saved */ }
+  applyReading(deviceReading()); forgetReading();
   showTheme(deviceDark.matches ? "dark" : "light");
   forget.nextElementSibling.textContent = "Done. The site now follows your device.";
 });
@@ -46,121 +49,107 @@ if (forget) forget.addEventListener("click", () => {
 const bigSwitch = $(".switch"), smallSwitch = $(".icon[data-theme-switch]");
 if (bigSwitch) new IntersectionObserver(([e]) => { smallSwitch.hidden = e.isIntersecting; }, { rootMargin: "-72px 0px 0px 0px" }).observe(bigSwitch);
 
-/* ---------- 3. The spec ---------- */
-const note = (name) => $(`[data-spec="${name}"]`);
-const hexLight = (h) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const contrast = (a, b) => { const [x, y] = [hexLight(a), hexLight(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const setting = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-function showContrast() {
-  if (!note("contrast")) return;
-  note("contrast").textContent = `The accessibility standard. It asks for text contrast of 4.5 to 1. Most text here has ${Math.floor(contrast(setting("--ink"), setting("--page")))} to 1.`;
-  note("mode").textContent = `${root.dataset.theme === "dark" ? "Dark" : "Light"} mode is on. Your choice is remembered.`;
+/* ---------- 3. Reading settings ----------
+   Each one is a data- attribute on the page, for example data-size="large". style.css does the rest */
+const settings = $(".settings");
+const deviceReading = () => ({
+  size: "normal", spacing: "normal",
+  contrast: window.matchMedia("(prefers-contrast: more)").matches ? "high" : "normal",
+  motion: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on"
+});
+const nowReading = () => ({ ...deviceReading(), ...Object.fromEntries(["size", "contrast", "spacing", "motion"].filter((k) => root.dataset[k]).map((k) => [k, root.dataset[k]])) });
+const fillForm = (form, name, values) => Object.entries(values).forEach(([k, v]) => { const r = $(`[name="${name}-${k}"][value="${v}"]`, form); if (r) r.checked = true; });
+const readForm = (form, name) => Object.fromEntries(["size", "contrast", "spacing", "motion"].map((k) => [k, $(`[name="${name}-${k}"]:checked`, form).value]));
+function applyReading(values) {
+  Object.entries(values).forEach(([k, v]) => { root.dataset[k] = v; });
+  fillForm(settings, "set", values);
+  requestAnimationFrame(showColours);
+}
+function forgetReading() { try { localStorage.removeItem("reading"); } catch { /* nothing was saved */ } }
+applyReading(nowReading());
+settings.addEventListener("change", () => { const v = readForm(settings, "set"); applyReading(v); keep("reading", JSON.stringify(v)); });
+$(".settings-reset").addEventListener("click", () => { applyReading(deviceReading()); forgetReading(); $('[role="status"]', settings).textContent = "Everything is back to default."; });
+settings.addEventListener("click", (e) => { if (e.target === settings || e.target.closest(".help-link")) settings.close(); });
+$$("[data-open-settings]").forEach((b) => b.addEventListener("click", () => { setMenu(false); openDialog(settings); }));
+
+/* The example on the Accessibility page. It changes on its own until someone presses the button */
+const tryForm = $(".try-form"), example = $(".example");
+if (tryForm) {
+  fillForm(tryForm, "try", nowReading());
+  const show = () => { const v = readForm(tryForm, "try"); Object.entries(v).forEach(([k, x]) => { example.dataset[k] = x; }); };
+  show();
+  tryForm.addEventListener("change", (e) => { show(); if (e.target.name === "try-motion" && e.target.value === "on") roll($(".count-up", example), true); });
+  tryForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = readForm(tryForm, "try"); applyReading(v); keep("reading", JSON.stringify(v));
+    $('[role="status"]', tryForm).textContent = "Done. The whole website now looks like this.";
+    const b = $(".button", tryForm); b.textContent = "Done"; setTimeout(() => { b.textContent = "Use these on the whole website"; }, 2000);
+  });
 }
 
+/* ---------- 4. The spec for this website ---------- */
 /* The palette reads its colours from style.css, so it is always right */
-const NAMES = {
-  light: { "--page": "Paper", "--panel": "Mist", "--quiet": "Pencil", "--ink": "Ink", "--accent": "Sunlight" },
-  dark: { "--page": "Graphite", "--panel": "Slate", "--quiet": "Silver", "--ink": "Chalk", "--accent": "Moonlight" }
-};
+const setting = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 function showColours() {
-  $$(".swatch").forEach((s) => {
-    const hex = setting(s.dataset.var).toUpperCase();
-    $(".swatch-name", s).textContent = NAMES[root.dataset.theme][s.dataset.var];
-    $(".hex", s).textContent = hex;
-    s.style.color = contrast(hex, "#17181a") >= contrast(hex, "#ffffff") ? "#17181a" : "#ffffff";
+  $$(".swatches button").forEach((b) => {
+    const hex = setting(b.dataset.var).toUpperCase(), light = [1, 3, 5].reduce((n, i) => n + parseInt(hex.slice(i, i + 2), 16), 0) > 390;
+    b.dataset.hex = hex; b.style.background = hex; b.setAttribute("aria-label", `Copy ${hex}`); b.style.setProperty("--on", light ? "#17181a" : "#fff");
   });
 }
-$$(".swatch").forEach((s) => s.addEventListener("click", async () => {
-  const hex = $(".hex", s).textContent;
-  try { await navigator.clipboard.writeText(hex); $("#palette-note").textContent = `Copied ${hex}.`; }
-  catch { $("#palette-note").textContent = `The code is ${hex}.`; }
+$$(".swatches button").forEach((b) => b.addEventListener("click", async () => {
+  const say = $("#palette-note");
+  try { await navigator.clipboard.writeText(b.dataset.hex); say.textContent = `Copied ${b.dataset.hex}.`; }
+  catch { say.textContent = `The code is ${b.dataset.hex}.`; }
 }));
+const myScreen = $(".my-screen");
 function showScreen() {
-  if (!note("screen")) return;
-  const w = window.innerWidth, h = window.innerHeight, k = Math.min(9 / w, 4.6 / h), box = $(".screen");
-  box.style.setProperty("--sw", `${Math.max(3, w * k)}rem`);
-  box.style.setProperty("--sh", `${Math.max(2, h * k)}rem`);
-  $("b", box).textContent = w;
-  if (root.scrollWidth <= w) note("screen").textContent = `This is yours, drawn to scale. It’s ${w} pixels wide and nothing is cut off.`;
+  myScreen.textContent = window.innerWidth;
+  $('[data-spec="screen"]').textContent = `Yours is ${window.innerWidth} pixels wide.`;
 }
-showContrast(); showColours(); showScreen();
-window.addEventListener("resize", showScreen);
+if (myScreen) { showScreen(); window.addEventListener("resize", showScreen); }
 
-/* The Tab test. It only starts when someone asks for it, and the three presses stay inside the box.
-   A fourth press moves on as normal, so nobody gets stuck. */
-const tabTest = $(".tab-test");
-if (tabTest) {
-  const key = $(".key", tabTest), stopsIn = $$(".stops button", tabTest), say = (t) => { note("tab").textContent = t; };
-  const arm = () => { tabTest.classList.remove("passed"); stopsIn.forEach((b) => { b.tabIndex = 0; b.classList.remove("on"); }); say("Now press Tab three times."); };
-  const rest = () => { stopsIn.forEach((b) => { b.tabIndex = -1; }); };
-  if (window.matchMedia("(hover: none)").matches) say("Plug in a keyboard and every control still works.");
-  key.addEventListener("focus", arm);
-  tabTest.addEventListener("click", () => { arm(); key.focus(); });
-  stopsIn.forEach((b, i) => b.addEventListener("focus", () => {
-    stopsIn.forEach((x, n) => x.classList.toggle("on", n <= i));
-    const left = stopsIn.length - 1 - i;
-    if (left) say(`${left} more to go.`); else { tabTest.classList.add("passed"); say("Test passed. The whole site works like this."); }
+/* ---------- Numbers roll into place when you reach them ----------
+   Each digit is its own wheel. They start fast and settle slowly, the last one a moment after the first.
+   Screen readers get the real number from the text beside it */
+function roll(el, again) {
+  if (!el || el.dataset.busy || (calm.matches && !again)) return;
+  const text = el.textContent;
+  if (!/\d/.test(text)) return;
+  el.dataset.busy = "true";
+  const wheels = [];
+  el.replaceChildren(...[...text].map((ch) => {
+    if (!/\d/.test(ch)) return document.createTextNode(ch);
+    const cell = document.createElement("span"), wheel = document.createElement("span"), strip = document.createElement("span"), end = Number(ch) + 10 * (wheels.length + 1);
+    cell.className = "cell"; wheel.className = "wheel"; cell.textContent = ch;
+    for (let i = 0; i <= end; i++) { const d = document.createElement("i"); d.textContent = i % 10; strip.append(d); }
+    wheel.append(strip); cell.append(wheel); wheels.push({ wheel, strip, end });
+    return cell;
   }));
-  tabTest.addEventListener("focusout", (e) => { if (!tabTest.contains(e.relatedTarget)) rest(); });
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "Tab") return;
-    if (tabTest.contains(document.activeElement)) key.classList.add("down");
-    else if (!e.shiftKey && tabTest.matches(":hover") && !tabTest.classList.contains("passed")) { e.preventDefault(); arm(); key.classList.add("down"); stopsIn[0].focus(); }
-  });
-  window.addEventListener("keyup", () => key.classList.remove("down"));
-}
-
-/* ---------- About me: words darken as you scroll ---------- */
-const statement = $(".statement");
-if (statement && !calm.matches) {
-  const words = [];
-  [...statement.childNodes].forEach((node) => {
-    if (node.nodeType !== 3) { words.push(node); return; }
-    const parts = node.textContent.split(/(\s+)/).map((t) => {
-      if (!t.trim()) return document.createTextNode(t);
-      const w = document.createElement("span"); w.className = "w"; w.textContent = t; words.push(w); return w;
-    });
-    node.replaceWith(...parts);
-  });
-  const light = () => {
-    const line = window.innerHeight * 0.72, box = statement.getBoundingClientRect();
-    const reach = Math.max(0, Math.min(1, (line - box.top) / Math.max(1, box.height))) * words.length;
-    words.forEach((w, i) => { if (w.classList.contains("w")) w.classList.toggle("lit", i < reach); });
-  };
-  window.addEventListener("scroll", light, { passive: true });
-  window.addEventListener("resize", light);
-  light();
-}
-
-/* ---------- Numbers count up when you reach them ---------- */
-function countUp(el) {
-  const end = el.textContent, m = end.match(/[\d.]+/);
-  /* Small whole numbers just appear. Counting to 1 would show 0.1, 0.2 and so on */
-  if (!m || calm.matches || (parseFloat(m[0]) < 10 && !m[0].includes("."))) return;
-  const goal = parseFloat(m[0]), places = goal < 10 ? 1 : 0, began = performance.now();
-  el.style.minWidth = `${el.offsetWidth}px`;
+  const began = performance.now(), last = wheels.length - 1, ease = (x) => (x >= 1 ? 1 : 1 - 2 ** (-9.5 * Math.max(0, x)));
   const step = (t) => {
-    const p = Math.min(1, (t - began) / 1500), v = goal * (1 - (1 - p) ** 4);
-    el.textContent = p < 1 ? end.replace(m[0], v.toFixed(places)) : end;
-    if (p < 1) requestAnimationFrame(step); else el.style.minWidth = "";
+    const p = (t - began) / 1700;
+    wheels.forEach(({ wheel, strip, end }, i) => {
+      const x = (p - i * 0.05) / (1 + i * 0.12);
+      strip.style.transform = `translateY(${-end * ease(x)}em)`;
+      wheel.style.setProperty("--edge", Math.min(1, Math.max(0, (x - 0.6) * 3)));
+    });
+    if (p < 1.05 + last * 0.17) requestAnimationFrame(step); else { el.textContent = text; delete el.dataset.busy; }
   };
-  requestAnimationFrame(step);
+  step(began); requestAnimationFrame(step);
 }
-const counting = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { counting.unobserve(e.target); countUp(e.target); } }), { threshold: 0.6 });
-$$(".count-up").forEach((el) => counting.observe(el));
+const rolling = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { rolling.unobserve(e.target); roll(e.target); } }), { threshold: 0.6 });
+$$(".count-up").forEach((el) => rolling.observe(el));
 
 /* ---------- 5. Menu, and the line under the section you are in ---------- */
 const menuButton = $(".menu-button"), menu = $("#menu");
 function setMenu(open) { menu.classList.toggle("open", open); menuButton.setAttribute("aria-expanded", String(open)); }
+document.addEventListener("click", (e) => { if (menu.classList.contains("open") && !e.target.closest(".top")) setMenu(false); });
 menuButton.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
 menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuButton.focus(); } });
 
-/* Case studies and Projects open their own pages, and still light up as you scroll past them here */
-const stops = $$("nav a", $(".top")).map((a) => [a, $(a.dataset.section ? `#${a.dataset.section}` : a.getAttribute("href").startsWith("#") ? a.getAttribute("href") : "#none")]).filter(([, s]) => s);
+/* The three links open their own pages. On the home page they still light up as you scroll past them */
+const stops = $$("nav a[data-section]", $(".top")).map((a) => [a, $(`#${a.dataset.section}`)]);
 if (stops.length) {
   let waiting = false;
   const mark = () => {
@@ -168,7 +157,6 @@ if (stops.length) {
     const line = window.innerHeight * 0.35;
     let now = null;
     stops.forEach(([a, s]) => { if (s.getBoundingClientRect().top <= line) now = a; });
-    if (window.innerHeight + window.scrollY >= root.scrollHeight - 4) now = stops[stops.length - 1][0];
     stops.forEach(([a]) => { if (a === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   };
   window.addEventListener("scroll", () => { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
@@ -187,19 +175,20 @@ panels.forEach((p) => {
   $(".cover", p).addEventListener("click", () => flipPanel(p));
 });
 
-/* ---------- The timeline keeps itself up to date ----------
-   It always ends with the current year, and any role marked data-now stretches to today */
-const today = new Date(), year = today.getFullYear(), FIRST = 2015;
-const soFar = (today - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1));
+/* ---------- The timelines keep themselves up to date ----------
+   They always end with the current year, and anything marked data-now stretches to today */
+const today = new Date(), year = today.getFullYear();
+const decimal = (year + (today - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1))).toFixed(2);
 $$(".this-year").forEach((s) => { s.textContent = year; });
-if ($(".axis")) {
-  root.style.setProperty("--years", year - FIRST + 1);
-  $$(".axis ol").forEach((ol) => ol.replaceChildren(...Array.from({ length: year - FIRST + 1 }, (_, i) => { const li = document.createElement("li"); li.textContent = FIRST + i; return li; })));
-  $$(".lane [data-now]").forEach((bar) => bar.style.setProperty("--to", (year - FIRST + soFar).toFixed(3)));
-}
+$$(".path-chart, .chart[data-live]").forEach((c) => {
+  const first = Number(c.dataset.first), n = year - first + 1;
+  c.style.setProperty("--years", n); c.style.setProperty("--end", year + 1);
+  $(".path-years, .chart-years ol", c).replaceChildren(...Array.from({ length: n }, (_, i) => { const li = document.createElement("li"); li.textContent = first + i; li.style.setProperty("--i", i); return li; }));
+  $$("[data-now]", c).forEach((bar) => bar.style.setProperty("--to", decimal));
+});
 
-/* ---------- Experience and education slide open and closed ---------- */
-$$(".role").forEach((role) => {
+/* ---------- Jobs and degrees slide open and closed ---------- */
+$$(".job").forEach((role) => {
   const drawer = $(".drawer", role);
   let slide = null;
   $("summary", role).addEventListener("click", (e) => {
@@ -213,21 +202,6 @@ $$(".role").forEach((role) => {
     slide.onfinish = () => { slide = null; if (!opening) { role.open = false; delete role.dataset.closing; } };
   });
 });
-
-/* ---------- Case study preview ---------- */
-const preview = $(".preview");
-if (preview) {
-  $$("[data-preview]").forEach((link) => link.addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    $(".preview-body", preview).replaceChildren($(`#preview-${link.dataset.preview}`).content.cloneNode(true));
-    checkLogos(preview);
-    openDialog(preview);
-    $$(".count-up", preview).forEach(countUp);
-  }));
-  $(".preview-close").addEventListener("click", () => preview.close());
-  preview.addEventListener("click", (e) => { if (e.target === preview) preview.close(); });
-}
 
 /* ---------- Contents list on long pages ---------- */
 const reading = $(".reading");
@@ -285,14 +259,6 @@ if (photos.length) {
   big.addEventListener("pointerup", (e) => { const d = e.clientX - from; if (from !== null && photos.length > 1 && Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); from = null; });
 }
 
-/* ---------- Tools and skills on a case study ---------- */
-$$(".pick").forEach((pick) => pick.addEventListener("click", () => {
-  $$(".pick").forEach((p) => p.setAttribute("aria-pressed", String(p === pick)));
-  $(".how strong").textContent = pick.textContent;
-  $(".how span").textContent = pick.dataset.how;
-  $(".how a").href = pick.dataset.link;
-}));
-
 /* ---------- Drop-down menus ----------
    Tools and skills lets you tick several. The others let you choose one, then close */
 $$(".picker").forEach((picker) => {
@@ -315,10 +281,11 @@ $$(".picker").forEach((picker) => {
   say();
 });
 
-/* ---------- The list of every case study ---------- */
+/* ---------- The lists of case studies and projects ----------
+   Projects has two lists: the main one and After hours. Each keeps its own cards */
 const sorter = $(".sorter");
 if (sorter) {
-  const list = $(".entries"), cards = $$(".entry", list).filter((c) => !hiddenOnline(c)), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
+  const lists = $$(".entries"), late = $(".group-end"), cards = $$(".entry").filter((c) => !hiddenOnline(c)), what = sorter.dataset.what, asked = new URLSearchParams(location.search);
   /* Only offer choices that lead somewhere */
   const has = (c, k) => c.dataset.skills.split("|").includes(k), inGroup = (c, g) => c.dataset.group.split("|").includes(g);
   $$('.tick:has([type="checkbox"])', sorter).forEach((t) => { if (!cards.some((c) => has(c, $("input", t).value))) t.remove(); });
@@ -329,10 +296,14 @@ if (sorter) {
   const sort = () => {
     const { group, order, view } = sorter, skills = chosen();
     const way = order.value === "old" ? 1 : -1;
-    list.append(...[...cards].sort((a, b) => way * a.dataset.end.localeCompare(b.dataset.end)));
-    list.classList.toggle("as-list", view.value === "list");
+    lists.forEach((l) => {
+      l.append(...cards.filter((c) => c.parentElement === l).sort((a, b) => way * a.dataset.end.localeCompare(b.dataset.end)));
+      l.classList.toggle("as-list", view.value === "list");
+    });
     const shown = cards.filter((c) => { const on = (!group.value || inGroup(c, group.value)) && (!skills.length || skills.some((k) => has(c, k))); c.hidden = !on; return on; });
-    $(".found").textContent = shown.length ? `Showing ${shown.length} of ${cards.length}` : `No ${what} matches all of that. Try removing something.`;
+    const after = late ? shown.filter((c) => late.contains(c)).length : 0, main = shown.length - after;
+    if (late) late.hidden = !after;
+    $(".found").textContent = shown.length ? (late ? `Showing ${[main && `${main} ${main === 1 ? "project" : "projects"}`, after && `${after} from after hours`].filter(Boolean).join(" and ")}` : `Showing ${shown.length} of ${cards.length}`) : `No ${what} matches all of that. Try removing something.`;
     $("#skill-now").textContent = skills.length > 1 ? `${skills.length} picked` : skills[0] || "All";
     $(".picker-clear").hidden = !skills.length;
     $(".picked").replaceChildren(...skills.map((k) => {
@@ -355,14 +326,14 @@ $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); } catch { told = "Your browser blocked copying. Select the address instead."; }
   say.textContent = told;
   if (!words) return;
-  /* The button at the top answers for itself, then goes back to the address */
+  /* The button answers for itself, then goes back to the address */
   if (told !== "Copied.") { location.href = `mailto:${b.dataset.copy}`; return; }
   b.style.minWidth = `${b.offsetWidth}px`; words.textContent = "Copied";
   clearTimeout(b.wait);
   b.wait = setTimeout(() => { words.textContent = b.dataset.copy; b.style.minWidth = ""; say.textContent = ""; }, 2000);
 }));
 
-/* ---------- 7. Tech stack ---------- */
+/* ---------- 7. Tools I use ---------- */
 const tiles = $$(".tile"), aboutTool = $(".about-tool");
 function fillTool(tile) {
   $(".logo", aboutTool).replaceWith($(".logo", tile).cloneNode(true));
@@ -374,16 +345,16 @@ function fillTool(tile) {
   if (tile.dataset.link) { $("a", more).href = tile.dataset.link; $("a", more).textContent = tile.dataset.linkText; }
 }
 if (tiles.length) {
-  const kit = $(".kit"), grid = $(".tiles"), all = $(".more-tools"), side = window.matchMedia("(min-width: 52rem)");
-  const answer = document.createElement("li"), chips = $$("#tech-stack .filters input"), menuChoices = $$('input[name="group-menu"]');
+  const kit = $(".kit"), grid = $(".tiles"), all = $(".more-tools"), side = window.matchMedia("(min-width: 62.01rem)");
+  const answer = document.createElement("li"), chips = $$(".kit-filters .filters input"), menuChoices = $$('input[name="group-menu"]');
   answer.className = "answer";
-  let picked = tiles[0], openHere = false;
+  let picked = $("#tool-power-bi") || tiles[0], openHere = false;
   /* On a wide screen the words sit beside the tools. On a small one they open under the row you tapped */
   function place() {
     tiles.forEach((t) => {
       t.setAttribute("aria-pressed", String(t === picked && (side.matches || openHere)));
     });
-    if (side.matches) { answer.remove(); kit.prepend(aboutTool); aboutTool.hidden = false; return; }
+    if (side.matches) { answer.remove(); $(".kit-filters", kit).after(aboutTool); aboutTool.hidden = false; return; }
     answer.remove(); answer.append(aboutTool);
     aboutTool.hidden = !openHere;
     if (!openHere) return;
@@ -395,14 +366,14 @@ if (tiles.length) {
     picked = tile; fillTool(tile); place();
   };
   tiles.forEach((t) => t.addEventListener("click", () => showTool(t, !side.matches)));
-  /* Phones start with the main tools. This button shows the rest */
-  const few = (on) => { grid.classList.toggle("few", on); all.setAttribute("aria-expanded", String(!on)); all.textContent = on ? all.dataset.all : "Show fewer tools"; };
+  /* It starts with the twelve I use most. This button shows the rest and the filters */
+  const few = (on) => { grid.classList.toggle("few", on); kit.classList.toggle("kit-open", !on || !chips[0].checked); all.setAttribute("aria-expanded", String(!on)); all.textContent = on ? all.dataset.all : "Show fewer tools"; };
   all.addEventListener("click", () => {
     const opening = grid.classList.contains("few");
     few(opening ? false : true);
     if (!opening && picked.parentElement.classList.contains("extra")) openHere = false;
     place();
-    if (opening) $(".extra .tile", grid).focus({ preventScroll: true }); else grid.scrollIntoView({ block: "start" });
+    if (opening) $(".extra .tile", grid).focus({ preventScroll: true }); else $("#tools").scrollIntoView({ block: "start" });
   });
   few(true);
   function group(value) {
@@ -413,16 +384,16 @@ if (tiles.length) {
     const order = value === "microsoft" ? [...tiles].sort((a, b) => name(a).localeCompare(name(b))) : tiles;
     grid.append(...order.map((t) => t.parentElement));
     const shown = order.filter((t) => { const on = value === "all" || t.dataset.group.split(" ").includes(value); t.parentElement.hidden = !on; return on; });
-    all.hidden = value !== "all"; few(value === "all");
+    all.hidden = value !== "all"; few(false);
     if (!shown.includes(picked)) { picked = shown[0]; fillTool(picked); openHere = false; }
-    if (value === "all" && picked.parentElement.classList.contains("extra")) openHere = false;
+    
     place();
   }
   [...chips, ...menuChoices].forEach((c) => c.addEventListener("change", () => group(c.value)));
-  window.findTool = (tile) => { group("all"); if (tile.parentElement.classList.contains("extra")) few(false); openHere = false; showTool(tile); };
+  window.findTool = (tile) => { group("all"); few(!tile.parentElement.classList.contains("extra")); openHere = false; showTool(tile); };
   side.addEventListener("change", place);
   window.addEventListener("resize", () => { if (!side.matches && openHere) place(); });
-  place();
+  fillTool(picked); place();
 }
 
 /* ---------- 8. Parts of the walking stick ---------- */
@@ -433,7 +404,7 @@ $$(".dot").forEach((dot) => dot.addEventListener("click", () => {
 }));
 
 /* The 3D model is large, so it only loads when someone gets near it. Without it the drawing stays */
-const model = $(".model"), here = $('script[src$="script.js"]').src;
+const model = $(".model"), here = $('script[src*="script.js"]').src;
 if (model) {
   const load = (file) => new Promise((done, fail) => { const s = document.createElement("script"); s.src = new URL(file, here); s.onload = done; s.onerror = fail; document.head.append(s); });
   const close = new IntersectionObserver(([e]) => {
@@ -474,44 +445,56 @@ if (steer) {
   input.addEventListener("input", draw); draw();
 }
 
-/* ---------- 9. Search ---------- */
-const finder = $(".finder"), field = $("#find"), results = $(".finder ul"), count = $(".finder .count");
-const base = root.dataset.base || "";
-const START = ["All case studies", "All projects", "Experience", "Contact"], MOST = 6;
-const showAll = $(".show-all"), kinds = $$('input[name="find-type"]');
+/* ---------- 9. Search ----------
+   Before anyone types it offers ways to get around. Settings can be found by typing too */
+const finder = $(".finder"), field = $("#find"), results = $(".answers ul"), count = $(".finder .count"), start = $(".start"), answers = $(".answers"), showAll = $(".show-all");
+const base = root.dataset.base || "", MOST = 8;
+const DO = {
+  theme: () => pickTheme(root.dataset.theme === "dark" ? "light" : "dark"),
+  settings: () => { finder.close(); openDialog(settings); },
+  email: async (b) => {
+    const words = $("b", b) || b.firstChild; let told = "Copied";
+    try { await navigator.clipboard.writeText("naman.m4444@gmail.com"); } catch { told = "naman.m4444@gmail.com"; }
+    words.textContent = told; setTimeout(() => { words.textContent = "Copy my email address"; }, 2000);
+  }
+};
+const ACTIONS = [
+  { title: "Dark and light mode", type: "Setting", words: "turn on dark light mode theme night day colours", run: "theme" },
+  { title: "Reading settings", type: "Setting", words: "bigger larger text size font contrast spacing movement motion animation accessibility zoom", run: "settings" },
+  { title: "Copy my email address", type: "Contact", words: "mail message hire hello contact", run: "email" },
+  { title: "LinkedIn", type: "Contact", words: "social profile message hire contact", link: "https://www.linkedin.com/in/namanagg/" }
+];
 let whole = false;
 function search() {
-  const words = field.value.toLowerCase().split(/\s+/).filter(Boolean), kind = kinds.find((k) => k.checked).value;
-  const all = (window.SEARCH || []).filter((i) => drafts || !i.draft).filter((i) => !kind || i.type === kind || (kind === "Experience" && i.type === "Education"));
-  const found = words.length
-    ? all.filter((i) => words.every((w) => `${i.title} ${i.type} ${i.words}`.toLowerCase().includes(w)))
-         .sort((a, b) => Number(b.title.toLowerCase().includes(words[0])) - Number(a.title.toLowerCase().includes(words[0])))
-    : kind ? all : all.filter((i) => START.includes(i.title));
+  const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+  start.hidden = words.length > 0; answers.hidden = !words.length;
+  if (!words.length) { count.textContent = ""; results.replaceChildren(); return; }
+  const all = [...ACTIONS, ...(window.SEARCH || []).filter((i) => drafts || !i.draft)], inTitle = (i) => Number(words.every((w) => i.title.toLowerCase().includes(w)));
+  const found = all.filter((i) => words.every((w) => `${i.title} ${i.type} ${i.words}`.toLowerCase().includes(w))).sort((a, b) => inTitle(b) - inTitle(a));
   const shown = whole ? found : found.slice(0, MOST);
   results.replaceChildren(...shown.map((i) => {
-    const li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("strong"), k = document.createElement("span");
-    a.href = base + i.link; t.textContent = i.title; k.textContent = i.type === "Section" ? "" : i.type;
+    const li = document.createElement("li"), a = document.createElement(i.run ? "button" : "a"), t = document.createElement("b"), k = document.createElement("span");
+    a.className = "row"; t.textContent = i.title; k.textContent = i.type;
+    if (i.run) { a.type = "button"; a.addEventListener("click", () => DO[i.run](a)); } else a.href = /^(#|https)/.test(i.link) ? i.link : base + i.link;
     a.append(t, k); li.append(a); return li;
   }));
   showAll.hidden = shown.length === found.length;
   showAll.textContent = `Show all ${found.length}`;
-  count.textContent = !words.length && !kind ? "Try a skill, a tool or a company." : !found.length ? "Nothing found. Try a shorter word, such as data or design." : shown.length < found.length ? `Top ${shown.length} of ${found.length}` : `${found.length} ${found.length === 1 ? "result" : "results"}`;
+  count.textContent = !found.length ? "Nothing found. Try a shorter word, such as data or design." : shown.length < found.length ? `Top ${shown.length} of ${found.length} results` : `${found.length} ${found.length === 1 ? "result" : "results"}`;
 }
-showAll.addEventListener("click", () => { whole = true; search(); $$("a", results)[MOST]?.focus(); });
-kinds.forEach((k) => k.addEventListener("change", () => { whole = false; search(); }));
-function openFinder() { setMenu(false); field.value = ""; whole = false; kinds[0].checked = true; search(); openDialog(finder); field.focus(); }
+showAll.addEventListener("click", () => { whole = true; search(); $$(".row", results)[MOST]?.focus(); });
+$$("[data-do]").forEach((b) => b.addEventListener("click", () => DO[b.dataset.do](b)));
+function openFinder() { setMenu(false); field.value = ""; whole = false; search(); openDialog(finder); field.focus(); }
 $(".find-button").addEventListener("click", openFinder);
 $(".finder-close").addEventListener("click", () => finder.close());
-finder.addEventListener("click", (e) => { if (e.target === finder) finder.close(); });
+finder.addEventListener("click", (e) => { if (e.target === finder || e.target.closest("a")) finder.close(); });
 field.addEventListener("input", () => { whole = false; search(); });
-results.addEventListener("click", (e) => { if (e.target.closest("a")) finder.close(); });
 finder.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && !(e.key === "Enter" && e.target === field)) return;
-  if (e.target.type === "radio") return;
-  const links = $$("a", results), i = links.indexOf(document.activeElement);
-  if (e.key === "Enter") { if (links[0] && field.value.trim()) links[0].click(); return; }
+  const rows = $$("a, .row", $(".finder-body")).filter((r) => r.offsetParent), i = rows.indexOf(document.activeElement);
+  if (e.key === "Enter") { if (rows[0] && field.value.trim()) { e.preventDefault(); rows[0].click(); } return; }
   e.preventDefault();
-  if (e.key === "ArrowUp" && i <= 0) field.focus(); else links[Math.min(links.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))]?.focus();
+  if (e.key === "ArrowUp" && i <= 0) field.focus(); else rows[Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))]?.focus();
 });
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!finder.open) openFinder(); } });
 
@@ -521,6 +504,9 @@ if (lostSearch) lostSearch.addEventListener("click", openFinder);
 /* ---------- 10. Links from search open the right thing ---------- */
 function openFromLink() {
   const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+  /* These parts used to be on the home page. Old links to them still work */
+  const moved = { "#experience": "#my-career", "#education": "#education", "#tech-stack": "#tools", "#recommendations": "#colleagues" };
+  if (!target && $(".hero") && (moved[location.hash] || /^#(role|edu|tool)-/.test(location.hash))) { location.replace(`experience.html${moved[location.hash] || location.hash}`); return; }
   if (!target) return;
   if (target.matches("details")) target.open = true;
   if (target.matches(".tile")) { findTool(target); target.scrollIntoView({ block: "center" }); }

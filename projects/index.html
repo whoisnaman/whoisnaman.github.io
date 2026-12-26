@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="light" data-base="../">
+<html lang="en-GB" id="top" data-theme="light" data-base="../">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <meta property="og:title" content="Projects, Naman Aggarwal">
   <meta property="og:description" content="Projects by Naman Aggarwal, from a registered walking stick design to websites and a go-kart.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://whoisnaman.github.io/projects/">
+  <meta property="og:url" content="https://whoisnaman.github.io/projects/index.html">
   <meta property="og:image" content="https://whoisnaman.github.io/images/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -17,20 +17,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../images/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=6.15">
   <script>
-    /* Sets light or dark before the page appears, so it never flashes */
+    /* Sets light or dark and the reading settings before the page appears, so nothing jumps */
     (function (root) {
-      var saved = null;
-      try { saved = localStorage.getItem("theme"); } catch (e) {}
-      root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, read = {};
+      try { read = JSON.parse(get("reading")) || {}; } catch (e) {}
+      root.dataset.theme = get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.dataset.motion = read.motion || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
+      root.dataset.contrast = read.contrast || (matchMedia("(prefers-contrast: more)").matches ? "high" : "normal");
+      if (read.size) root.dataset.size = read.size;
+      if (read.spacing) root.dataset.spacing = read.spacing;
       root.classList.add("js");
       /* "To add" notes show on your own computer and stay hidden online. Add ?live to the address to see what visitors see */
       if (/^(file:|.*localhost|.*127\.0\.0\.1)/.test(location.protocol + location.hostname) && !/[?&]live/.test(location.search)) root.classList.add("drafts");
     })(document.documentElement);
   </script>
-  <script src="../search-list.js" defer></script>
-  <script src="../script.js" defer></script>
+  <script src="../search-list.js?v=6.15" defer></script>
+  <script src="../script.js?v=6.15" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -43,23 +47,27 @@
     </a>
     <nav id="menu" aria-label="Main">
       <ul>
-        <li><a href="../index.html#about">About</a></li>
         <li><a href="../case-studies/index.html">Case studies</a></li>
         <li><a href="../projects/index.html" aria-current="page">Projects</a></li>
-        <li><a href="../index.html#experience">Experience</a></li>
-        <li><a href="../index.html#tech-stack">Tech stack</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="../experience.html">Experience</a></li>
       </ul>
+      <!-- Only on phones and tablets -->
+      <div class="menu-extra">
+        <button type="button" data-set-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Light</button>
+        <button type="button" data-set-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Dark</button>
+        <button class="menu-settings" type="button" data-open-settings><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      </div>
     </nav>
     <div class="actions">
-      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></button>
-      <button class="icon menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button class="icon find-button" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+      <button class="set-button" type="button" data-open-settings><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      <button class="icon theme-icon" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><span class="open">Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></span><span class="shut">Close <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
     </div>
   </div>
 </header>
 
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" class="flush">
 <div class="page-head">
   <div class="wrap">
     <a class="back" href="../index.html">Back to the home page</a>
@@ -143,7 +151,7 @@
         <h2>Self-levelling walking stick</h2>
         <p class="aim">My grandfather needed a walking stick he could rely on, so I designed one that levels itself on uneven ground. It’s now a registered design in India.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">S<img src="../images/logos/solidworks.png" alt=""></span><span>SolidWorks</span></li><li><span>Woodwork</span></li><li><span>Prototyping</span></li></ul>
-        <a class="button" href="walking-stick.html">Read more<span class="sr"> about Self-levelling walking stick</span></a>
+        <a class="button" href="walking-stick.html">See the walking stick</a>
       </div>
     </article>
     <!-- PROJECT CARD: DukaanJi™ -->
@@ -154,7 +162,7 @@
         <h2>DukaanJi™</h2>
         <p class="aim">I wanted to build an online shop from nothing and learn every part of running one.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">S<img src="../images/logos/shopify.svg" alt=""></span><span>Shopify</span></li><li><span>Razorpay</span></li><li><span>Shiprocket</span></li></ul>
-        <a class="button" href="dukaanji.html">Read more<span class="sr"> about DukaanJi™</span></a>
+        <a class="button" href="dukaanji.html">Explore DukaanJi™</a>
       </div>
     </article>
     <!-- PROJECT CARD: DARPAN By Usha -->
@@ -165,18 +173,18 @@
         <h2>DARPAN By Usha</h2>
         <p class="aim">My mum’s designs kept getting lost on her phone, so I gave her boutique a website that keeps them all in one place.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">G<img src="../images/logos/gemini.png" alt=""></span><span>Gemini</span></li><li><span class="logo" aria-hidden="true">I<img src="../images/logos/illustrator.png" alt=""></span><span>Illustrator</span></li><li><span>Canva</span></li><li><span class="logo" aria-hidden="true">H<img src="../images/logos/html.png" alt=""></span><span>HTML</span></li><li><span class="logo" aria-hidden="true">C<img src="../images/logos/css.png" alt=""></span><span>CSS</span></li><li><span class="logo" aria-hidden="true">J<img src="../images/logos/javascript.png" alt=""></span><span>JavaScript</span></li></ul>
-        <a class="button" href="darpan-by-usha.html">Read more<span class="sr"> about DARPAN By Usha</span></a>
+        <a class="button" href="darpan-by-usha.html">Read about DARPAN By Usha</a>
       </div>
     </article>
     <!-- PROJECT CARD: Less waste in small parts -->
     <article class="card entry" data-group="Process" data-end="2022" data-skills="Lean Six Sigma|Team leadership|Data analysis">
-      <div class="cover"><div class="words3"><p><b>Muda</b> <span>waste</span></p><p><b>Mura</b> <span>unevenness</span></p><p><b>Muri</b> <span>overburden</span></p></div></div>
+      <div class="cover"><img src="../images/small-parts.jpg" alt="Photo to come" width="1200" height="750"></div>
       <div class="text">
         <p class="kind quiet">Process, 2019 to 2022</p>
         <h2>Less waste in small parts</h2>
         <p class="aim">At Vivo I led a team from several departments to cut the waste of low value smartphone parts.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span>Lean Six Sigma</span></li><li><span>Team leadership</span></li><li><span>Data analysis</span></li></ul>
-        <a class="button" href="lean-at-vivo.html">Read more<span class="sr"> about Less waste in small parts</span></a>
+        <a class="button" href="lean-at-vivo.html">See how we cut the waste</a>
       </div>
     </article>
     <!-- PROJECT CARD: Go-kart -->
@@ -187,33 +195,35 @@
         <h2>Go-kart</h2>
         <p class="aim">My final year team designed and built a go-kart that drives. I designed how it steers.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">S<img src="../images/logos/solidworks.png" alt=""></span><span>SolidWorks</span></li><li><span class="logo" aria-hidden="true">A<img src="../images/logos/ansys.png" alt=""></span><span>ANSYS</span></li><li><span class="logo" aria-hidden="true">MP<img src="../images/logos/project.png" alt=""></span><span>Microsoft Project</span></li><li><span>Vehicle dynamics</span></li><li><span>Risk analysis</span></li><li><span>Teamwork</span></li></ul>
-        <a class="button" href="go-kart.html">Read more<span class="sr"> about Go-kart</span></a>
+        <a class="button" href="go-kart.html">See how we built the go-kart</a>
       </div>
     </article>
     <!-- PROJECT CARD: A stronger supply chain for smartphones -->
     <article class="card entry" data-group="Research" data-end="2023" data-skills="Supply chain|Interviews|Simulation|Risk analysis|Data analysis">
-      <div class="cover"><svg viewBox="0 0 600 420" role="img" aria-label="Diagram of a supply chain, with one route picked out from supplier to shop" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <g stroke-width="2" opacity=".75"><path d="M94 90L240 130M94 210L240 130M94 210L240 290M94 330L240 290M240 130L390 90M240 130L390 210M240 290L390 210M240 290L390 330M390 90L516 70M390 90L516 163M390 210L516 163M390 210L516 257M390 330L516 257M390 330L516 350"/></g>
-        <path stroke="var(--accent)" stroke-width="9" d="M94 210L240 290L390 210L516 257"/>
-        <g fill="var(--panel)"><rect x="58" y="62" width="60" height="54" rx="14"/><rect x="58" y="183" width="60" height="54" rx="14"/><rect x="58" y="303" width="60" height="54" rx="14"/><rect x="206" y="98" width="70" height="64" rx="16"/><rect x="206" y="258" width="70" height="64" rx="16"/><circle cx="390" cy="90" r="30"/><circle cx="390" cy="210" r="30"/><circle cx="390" cy="330" r="30"/><circle cx="520" cy="70" r="16"/><circle cx="520" cy="163" r="16"/><circle cx="520" cy="257" r="16"/><circle cx="520" cy="350" r="16"/></g>
-      </svg></div>
+      <div class="cover"><img src="../images/supply-chain.jpg" alt="Photo to come" width="1200" height="750"></div>
       <div class="text">
         <p class="kind quiet">Research, 2023</p>
         <h2>A stronger supply chain for smartphones</h2>
         <p class="aim">My MBA dissertation asked how Vivo could keep making phones in India when something in its supply chain goes wrong.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span>Supply chain</span></li><li><span>Interviews</span></li><li><span>Simulation</span></li><li><span>Risk analysis</span></li><li><span>Data analysis</span></li></ul>
-        <a class="button" href="supply-chain.html">Read more<span class="sr"> about A stronger supply chain for smartphones</span></a>
+        <a class="button" href="supply-chain.html">Read the supply chain study</a>
       </div>
     </article>
+  </div>
+</div>
+<section class="band alt group-end" id="after-hours" aria-labelledby="after-title">
+  <div class="wrap">
+  <div class="section-top"><h2 id="after-title">After hours</h2><p>What I make when nobody’s asked me to.</p></div>
+  <div class="allprojects entries">
     <!-- PROJECT CARD: DesigNerd -->
     <article class="card entry" data-group="Hardware|After hours" data-end="2025" data-skills="Fusion 360|Bambu Studio|3D printing">
       <div class="cover"><div class="downloads"><p class="big"><span class="sr">8.1k</span><span class="count-up" aria-hidden="true">8.1k</span><small>downloads across 24 models</small></p><ul class="bars"><li><span>Fire TV Stick remote case</span><span>2.2k</span><i style="--v:100%"></i></li><li><span>Fire TV HD and 4K remote case</span><span>2.1k</span><i style="--v:95%"></i></li><li><span>DJI Osmo Mobile 7 case</span><span>575</span><i style="--v:26%"></i></li><li><span>Temple with Om symbol</span><span>397</span><i style="--v:18%"></i></li></ul></div></div>
       <div class="text">
-        <p class="kind quiet">Hardware, 2025 <span class="label">After hours</span></p>
+        <p class="kind quiet">Hardware, 2025 </p>
         <h2>DesigNerd</h2>
         <p class="aim">I wanted to design useful things people would print for themselves. They’ve now been downloaded more than 8,100 times.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span class="logo" aria-hidden="true">F3<img src="../images/logos/fusion360.png" alt=""></span><span>Fusion 360</span></li><li><span class="logo" aria-hidden="true">BS<img src="../images/logos/bambu.png" alt=""></span><span>Bambu Studio</span></li><li><span>3D printing</span></li></ul>
-        <a class="button" href="designerd.html">Read more<span class="sr"> about DesigNerd</span></a>
+        <a class="button" href="designerd.html">Explore DesigNerd</a>
       </div>
     </article>
     <!-- PROJECT CARD: Two-finger phone grip -->
@@ -225,62 +235,91 @@
         <rect x="430" y="34" width="22" height="352" rx="9" stroke-width="2.500" stroke-dasharray="3 9"/><path d="M430 270h-13v-34h13M417 262c-34 0-56-10-56-24 0-13 22-22 56-22M417 251c-26 0-42-5-42-13 0-7 16-12 42-12"/>
       </svg></div>
       <div class="text">
-        <p class="kind quiet">Hardware <span class="label">After hours</span></p>
+        <p class="kind quiet">Hardware </p>
         <h2>Two-finger phone grip</h2>
         <p class="aim">I wanted a phone grip that spreads the weight over two fingers instead of straining one.</p>
                 <ul class="uses" aria-label="Tools and skills"><li><span>CAD</span></li><li><span>3D printing</span></li><li><span>Suppliers</span></li></ul>
-        <a class="button" href="phone-grip.html">Read more<span class="sr"> about Two-finger phone grip</span></a>
+        <a class="button" href="phone-grip.html">See the phone grip</a>
       </div>
     </article>
     <!-- PROJECT CARD: BhukkadBros -->
     <article class="card entry" data-group="Food and video|After hours" data-end="2019" data-skills="Video|A/B testing">
       <div class="cover"><div class="dishes"><img src="../images/food-paneer.jpg" alt="Paneer butter masala with rotis"><img src="../images/food-ramen.jpg" alt="Tofu ramen"><img src="../images/food-dal.jpg" alt="Dal makhani with rice"><img src="../images/food-sushi.jpg" alt="Avocado sushi with soy sauce"></div></div>
       <div class="text">
-        <p class="kind quiet">Food and video <span class="label">After hours</span></p>
+        <p class="kind quiet">Food and video </p>
         <h2>BhukkadBros</h2>
         <p class="aim">I wanted to share the food I love cooking. It grew into a community on Instagram and YouTube.</p>
         <p class="watch"><a href="https://www.instagram.com/bhukkadbros/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram<span class="sr">, BhukkadBros</span></a><a href="https://www.youtube.com/@bhukkadbros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube<span class="sr">, BhukkadBros</span></a></p>        <ul class="uses" aria-label="Tools and skills"><li><span>Video</span></li><li><span>A/B testing</span></li></ul>
-        <a class="button" href="bhukkadbros.html">Read more<span class="sr"> about BhukkadBros</span></a>
+        <a class="button" href="bhukkadbros.html">Meet BhukkadBros</a>
       </div>
     </article>
   </div>
-</div>
+  </div>
+</section>
 </main>
 
-<footer class="contact" id="contact">
+<footer class="foot" id="contact">
   <div class="wrap">
-    <h2>Say hello</h2>
-    <p class="mail"><a href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a> <button class="copy-mail needs-js" type="button" data-copy="naman.m4444@gmail.com">Copy</button> <span role="status"></span></p>
-    <ul class="social">
-      <li><a href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg><span>LinkedIn</span><span class="sr"></span></a></li>
-      <li><a href="https://github.com/whoisnaman"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><span class="sr"></span></a></li>
-      <li><a href="https://makerworld.com/en/@iprint247"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M27.2867 2.68142L20.8492 0.160571L20.4386 0L20.0257 0.160571L13.9977 2.51861L7.96978 0.160571L7.56139 0L7.15188 0.160571L0.713275 2.68142L0 2.96102V25.0401L0.713275 25.3186L7.15188 27.8394L7.56139 28L7.97091 27.8394L14 25.4814L20.028 27.8394L20.4386 28L20.8492 27.8394L27.2867 25.3186L28 25.0401V2.96102L27.2867 2.68142ZM20.4386 1.20372L26.8772 3.7257V12.8356L20.4386 10.3158V1.20372ZM14.4095 13.8787L20.4386 11.5207L26.4677 13.8787L26.7748 13.9989L26.4677 14.119L20.4386 16.4771L14.4095 14.119L14.1024 13.9989L14.4095 13.8787ZM7.56139 1.20372L14 3.7257V12.8356L7.56139 10.3147V1.20372ZM1.53343 13.8787L7.56139 11.5207L13.5905 13.8787L13.8976 13.9989L13.5905 14.119L7.56139 16.4771L1.53343 14.119L1.22629 13.9989L1.53343 13.8787ZM1.12504 24.2732V15.1588L7.56365 17.6785V26.7895L1.12504 24.2732ZM14.0022 24.2732V15.1588L20.4409 17.6785V26.7895L14.0022 24.2732Z"/></svg><span>MakerWorld</span><span class="sr">, my 3D models</span></a></li>
-    </ul>
-    <div class="last">
-      <p>&copy; <span class="this-year">2026</span> Naman Aggarwal. All rights reserved.</p>
-      <p class="legal">All product names, logos and brands are the property of their respective owners.</p>
-      <p><a href="../privacy.html">Privacy</a> <a href="#main">Back to top</a></p>
+    <h2>I speak hardware, software and human. <span>Say hello in any of them.</span></h2>
+    <p class="pitch">I own products, run projects and sit between the engineers who build things, the developers who code them and the people who use them.</p>
+    <div class="foot-links">
+      <div class="reach">
+      <button class="button needs-js" type="button" data-copy="naman.m4444@gmail.com" aria-label="Copy my email address, naman.m4444@gmail.com"><span class="reach-text">naman.m4444@<wbr>gmail.com</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></svg></button>
+      <noscript><a class="button" href="mailto:naman.m4444@gmail.com">naman.m4444@gmail.com</a></noscript>
+      <a class="button line" href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg><span>LinkedIn</span></a>
+      <span class="sr" role="status"></span>
     </div>
+      <a class="designs" href="https://makerworld.com/en/@iprint247">Explore my 3D designs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="foot-end">
+      <p>&copy; <span class="this-year">2026</span> Naman Aggarwal. All rights reserved.</p>
+      <strong>V6.15</strong>
+      <a href="../accessibility.html">Accessibility</a>
+      <a href="../privacy.html">Privacy</a>
+      <a class="to-top" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>Back to top</a>
+    </div>
+    <p class="legal">All product names, logos and brands are the property of their respective owners.</p>
   </div>
 </footer>
 
-<dialog class="viewer" aria-label="Photo">
-  <div class="viewer-top"><p class="viewer-count"></p><button class="icon viewer-close" type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <img alt="">
-  <p class="viewer-text" aria-live="polite"></p>
-  <div class="viewer-move"><button class="button line viewer-back" type="button">Previous</button><button class="button line viewer-on" type="button">Next</button></div>
+<dialog class="finder" aria-labelledby="finder-title">
+  <div class="finder-top">
+    <h2 id="finder-title">Search</h2>
+    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="field-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="find" type="search" autocomplete="off" spellcheck="false" aria-label="Search or jump to" placeholder="Search or jump to"></div>
+  </div>
+  <div class="finder-body">
+    <!-- What people see before they type -->
+    <div class="start">
+      <h3>Jump to</h3>
+      <ul class="jumps"><li><a href="../case-studies/index.html">Case studies</a></li><li><a href="../projects/index.html">Projects</a></li><li><a href="../experience.html#my-career">My career</a></li><li><a href="../experience.html#tools">Tools I use</a></li><li><a href="../experience.html#colleagues">What colleagues say</a></li><li><a href="../experience.html#certificates">Certificates</a></li></ul>
+      <h3>Make it yours</h3>
+      <button class="row" type="button" data-do="theme"><svg class="day-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="night-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><b></b></button>
+      <button class="row" type="button" data-do="settings"><svg class="letters" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true"><text x="0" y="20" font-family="Rubik" font-weight="700" font-size="22">A</text><text x="17" y="20" font-family="Rubik" font-weight="700" font-size="15">A</text></svg>Reading settings</button>
+      <a class="row" href="../accessibility.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="6.6" r=".7" fill="currentColor"/><path d="M7.5 9.5h9M12 9.5v4M12 13.5l-2.5 4M12 13.5l2.5 4"/></svg>Accessibility</a>
+      <h3>Talk to me</h3>
+      <button class="row" type="button" data-do="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><b>Copy my email address</b></button>
+      <a class="row" href="https://www.linkedin.com/in/namanagg/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>LinkedIn</a>
+    </div>
+    <div class="answers" hidden>
+      <p class="count" role="status"></p>
+      <ul></ul>
+      <button class="button line show-all" type="button" hidden>Show all</button>
+    </div>
+  </div>
 </dialog>
 
-<dialog class="finder" aria-label="Search this site">
-  <div class="finder-top">
-    <label for="find">Search this site</label>
-    <input id="find" type="search" autocomplete="off" spellcheck="false">
-    <button class="icon finder-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <fieldset class="filters"><legend class="sr">Show only</legend><label class="chip"><input type="radio" name="find-type" value="" checked><span>All</span></label><label class="chip"><input type="radio" name="find-type" value="Case study"><span>Case studies</span></label><label class="chip"><input type="radio" name="find-type" value="Project"><span>Projects</span></label><label class="chip"><input type="radio" name="find-type" value="Experience"><span>Experience</span></label><label class="chip"><input type="radio" name="find-type" value="Tool"><span>Tools</span></label></fieldset>
-  </div>
-  <p class="count" role="status"></p>
-  <ul></ul>
-  <button class="button line show-all" type="button" hidden>Show all</button>
+<dialog class="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <div class="settings-top"><h2 id="settings-title">Reading settings</h2><button class="icon" type="submit" aria-label="Close reading settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <fieldset class="opts"><legend>Text size</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-size" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-size" value="large"><span class="is-large">Large</span></label><label class="opt"><input type="radio" name="set-size" value="largest"><span class="is-largest">Largest</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Contrast</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-contrast" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-contrast" value="high"><span>High</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Spacing</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-spacing" value="normal" checked><span>Normal</span></label><label class="opt"><input type="radio" name="set-spacing" value="wide"><span class="is-wide">Wide</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Movement</legend><div class="opts-row"><label class="opt"><input type="radio" name="set-motion" value="on" checked><span>On</span></label><label class="opt"><input type="radio" name="set-motion" value="off"><span>Off</span></label></div></fieldset>
+    <div class="settings-end"><button class="button line settings-reset" type="button">Reset to default</button><button class="button" type="submit">Done</button></div>
+    <a class="help-link" href="../accessibility.html#try">Not sure what you need? See what each setting does</a>
+    <span class="sr" role="status"></span>
+  </form>
 </dialog>
 </body>
 </html>
